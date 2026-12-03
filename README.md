@@ -21,6 +21,9 @@
 
 ## 公開のしかた
 
+公開URL：https://stopi-navi.netlify.app/
+
+
 GitHub の main ブランチに保存すると、Netlify が自動で公開します（数十秒）。zip を手で上げる必要はありません。
 公開されるのは site フォルダの中だけで、README や SQL は公開されません。
 

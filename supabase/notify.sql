@@ -50,7 +50,7 @@ declare
   v_kind text;
   v_body text;
   v_sig text;
-  v_app constant text := 'https://radiant-crisp-8f8b46.netlify.app/';
+  v_app constant text := 'https://stopi-navi.netlify.app/';
 begin
   select decrypted_secret into v_url   from vault.decrypted_secrets where name = 'stopi_mail_url'   limit 1;
   select decrypted_secret into v_token from vault.decrypted_secrets where name = 'stopi_mail_token' limit 1;
