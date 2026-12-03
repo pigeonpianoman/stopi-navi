@@ -394,7 +394,10 @@ const NOTE_HINT = {hours: "例：毎日10:00〜20:00、第2火曜は休み（掲
 let formPos = null;
 async function sendSuggestion(x){
   if (remote) {
-    const r = await api("rpc/submit_suggestion", {method: "POST", body: JSON.stringify({p_kind: x.kind, p_piano_id: x.piano_id || "", p_name: x.name || "", p_place: x.place || "", p_hours: x.hours || "", p_note: x.note || "", p_url: x.url || "", p_lat: x.lat ?? null, p_lng: x.lng ?? null, p_device: deviceId, p_photos: x.photos && x.photos.length ? x.photos : null})});
+    const body = {p_kind: x.kind, p_piano_id: x.piano_id || "", p_name: x.name || "", p_place: x.place || "", p_hours: x.hours || "", p_note: x.note || "", p_url: x.url || "", p_lat: x.lat ?? null, p_lng: x.lng ?? null, p_device: deviceId, p_photos: x.photos && x.photos.length ? x.photos : null, p_piano_name: x.piano_name || null};
+    let r = await api("rpc/submit_suggestion", {method: "POST", body: JSON.stringify(body)});
+    // サーバー側がまだ古い版（ピアノ名を受け取れない）なら、ピアノ名なしで送り直す
+    if (r.status === 404) { delete body.p_piano_name; r = await api("rpc/submit_suggestion", {method: "POST", body: JSON.stringify(body)}); }
     if (!r.ok) { const t = await r.text(); console.error("submit failed", r.status, t); throw new Error(/limit/.test(t) ? "limit" : "failed"); }
   } else {
     const all = store.get("stopi.localSubmissions", []); all.unshift({...x, photos: (x.photos || []).length, created_at: new Date().toISOString()}); store.set("stopi.localSubmissions", all.slice(0, 100));
@@ -477,7 +480,7 @@ function openForm(p, kind){
   $("fBack").onclick = () => p ? openCard(p.id) : renderList();
   $("fSend").onclick = async () => {
     const k = curKind(), v = id => ($(id) ? $(id).value.trim() : "");
-    const x = {kind: k, piano_id: p ? p.id : "", name: v("fName"), place: v("fPlace"), hours: k === "hours" || add ? v("fHours") : "", note: v("fNote"), url: v("fUrl")};
+    const x = {kind: k, piano_id: p ? p.id : "", piano_name: p ? p.name : "", name: v("fName"), place: v("fPlace"), hours: k === "hours" || add ? v("fHours") : "", note: v("fNote"), url: v("fUrl")};
     if (formPos && (add || k === "place")) { x.lat = formPos[0]; x.lng = formPos[1]; }
     const err = add && !x.name ? "ピアノ・施設の名前を入れてください"
       : add && !formPos ? "地図の位置を選んでください"
@@ -537,6 +540,9 @@ $("onlyOpen").onclick = e => { onlyOpen = !onlyOpen; e.currentTarget.setAttribut
   } catch { $("sheetBody").innerHTML = '<p class="msg" style="margin:12px 16px">ピアノのデータを読み込めませんでした</p>'; return; }
   await loadReports();
   drawMarkers(); renderList();
+  // ?p=O07 のようなリンクで開いたら、そのピアノを表示する（通知メールの「アプリで見る」用）
+  const deep = new URLSearchParams(location.search).get("p");
+  if (deep && pianos.some(x => x.id === deep)) openCard(deep, true);
   getPos().then(g => { here = g; showHere(); if (!selected && !document.querySelector(".form")) renderList(); }).catch(() => {});
   setInterval(async () => { await loadReports(); drawMarkers(); if (document.querySelector(".form") || $("pick").style.display === "block") return; if (selected) openCard(selected); else renderList(); }, 60000);
 })();

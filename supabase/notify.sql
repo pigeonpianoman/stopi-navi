@@ -4,9 +4,11 @@
 --   1. 先に gas/notify.gs を Google Apps Script にデプロイして「ウェブアプリのURL」をコピーしておく
 --   2. 下の2か所（ウェブアプリのURL・合言葉）を書き換える。合言葉は notify.gs の TOKEN と同じにする
 --   3. Supabase の SQL Editor に全部貼って実行（何度実行しても大丈夫。URLや合言葉を変えたいときも再実行）
+--   ※ 一度設定したあとは、2か所を書き換えずにそのまま実行すると、保存済みのURL・合言葉を使い続ける
 -- URL と合言葉は Supabase の Vault（暗号化された保管庫）に入るので、GitHub やアプリには残らない
 
 create extension if not exists pg_net with schema extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 do $$
 declare
@@ -14,10 +16,16 @@ declare
   v_token text := 'ここに合言葉';
   v_id uuid;
 begin
+  if v_url = 'ここにウェブアプリのURL' and v_token = 'ここに合言葉' then
+    if not exists (select 1 from vault.secrets where name = 'stopi_mail_url') then
+      raise exception 'ウェブアプリのURLと合言葉を入れてから実行してください';
+    end if;
+    return;  -- 保存済みの設定をそのまま使う
+  end if;
   if v_url not like 'https://script.google.com/macros/s/%' then
     raise exception 'Google Apps Script のウェブアプリのURL（https://script.google.com/macros/s/…/exec）を貼ってから実行してください';
   end if;
-  if length(v_token) < 16 or v_token = 'ここに合言葉' then
+  if length(v_token) < 16 then
     raise exception '合言葉を入れてから実行してください';
   end if;
   select id into v_id from vault.secrets where name = 'stopi_mail_url';
@@ -41,6 +49,8 @@ declare
   v_token text;
   v_kind text;
   v_body text;
+  v_sig text;
+  v_app constant text := 'https://radiant-crisp-8f8b46.netlify.app/';
 begin
   select decrypted_secret into v_url   from vault.decrypted_secrets where name = 'stopi_mail_url'   limit 1;
   select decrypted_secret into v_token from vault.decrypted_secrets where name = 'stopi_mail_token' limit 1;
@@ -54,10 +64,14 @@ begin
     when 'place' then '位置ずれ'
     else 'その他' end;
 
+  -- ステータス変更ボタン用の署名（合言葉で作るので、URLを推測して他の投稿を書き換えることはできない）
+  v_sig := encode(extensions.hmac(new.id::text, v_token, 'sha256'), 'hex');
+
   v_body := concat_ws(E'\n',
     'ストピナビに投稿が届きました（' || v_kind || '）',
     '',
-    case when new.piano_id is not null then 'ピアノ：' || new.piano_id end,
+    case when new.piano_id is not null then 'ピアノ：' || coalesce(new.piano_name || '（' || new.piano_id || '）', new.piano_id) end,
+    case when new.piano_id is not null then 'アプリで見る：' || v_app || '?p=' || new.piano_id end,
     case when new.name  is not null then '名前：' || new.name end,
     case when new.place is not null then '場所：' || new.place end,
     case when new.hours is not null then '利用時間：' || new.hours end,
@@ -66,13 +80,15 @@ begin
     case when new.lat   is not null then '位置：https://www.google.com/maps?q=' || new.lat || ',' || new.lng end,
     case when coalesce(array_length(new.photos, 1), 0) > 0 then '写真：' || array_length(new.photos, 1) || '枚（Supabase の Storage → submission-photos）' end,
     '',
-    '確認・反映済みにする：https://supabase.com/dashboard/project/dgwhyxkrgeujnhhdganf/editor',
-    '（submissions テーブルの id ' || new.id || '）'
+    '▼ ステータスを変える（反映済み・見送り）',
+    v_url || '?id=' || new.id || '&sig=' || v_sig,
+    '',
+    'Supabaseで見る：https://supabase.com/dashboard/project/dgwhyxkrgeujnhhdganf/editor（submissions の id ' || new.id || '）'
   );
 
   perform net.http_post(
     url := v_url,
-    body := jsonb_build_object('token', v_token, 'subject', '【ストピナビ】投稿：' || v_kind || coalesce('（' || new.piano_id || '）', coalesce('（' || left(new.name, 30) || '）', '')), 'body', v_body),
+    body := jsonb_build_object('token', v_token, 'subject', '【ストピナビ】' || v_kind || '：' || coalesce(new.piano_name, new.name, new.piano_id, '') || ' #' || new.id, 'body', v_body),
     headers := '{"Content-Type": "application/json"}'::jsonb,
     timeout_milliseconds := 10000
   );
