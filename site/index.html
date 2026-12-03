@@ -174,10 +174,29 @@ function nowJst(){
 }
 // k日後の日付（日本時間）
 function ymdPlus(ymd, k){ const d = new Date(ymd + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); }
-// その日に使える時間帯（期間限定・休止日も考慮）
+// ---------- 祝日 ----------
+// holidays.json（内閣府の祝日一覧）を読み込む。読めなくても、祝日なしとして動く
+let HOLIDAYS = {};
+const isHoliday = ymd => !!HOLIDAYS[ymd];
+const dayOf = ymd => new Date(ymd + "T00:00:00Z").getUTCDay();
+// その日に使える時間帯（期間限定・休止日・祝日・季節も考慮）
+// p.hol = "sun"   … 祝日は日曜と同じ扱い（土日祝に開くピアノ、定休日でも祝日は開く施設）
+// p.hol = "shift" … 上に加えて、定休日が祝日だった場合は翌平日が休み（「月曜休館、祝日なら翌平日」など）
 function slotsOn(p, day, ymd){
   if (!p.sched || (p.closedDates || []).includes(ymd)) return [];
-  return p.sched.filter(s => s.dates ? s.dates.includes(ymd) : s.d.includes(day));
+  const hol = p.hol && isHoliday(ymd);
+  const d = hol ? 0 : day;
+  if (p.hol === "shift" && !hol && day !== 0 && day !== 6) {
+    const openDays = new Set(p.sched.filter(s => !s.dates).flatMap(s => s.d));
+    // 直前の連続した祝日（土日をはさんでもよい）のどれかが定休日の曜日なら、今日が振替の休み
+    for (let k = 1; k <= 7; k++) {
+      const prev = ymdPlus(ymd, -k), pd = dayOf(prev), ph = isHoliday(prev);
+      if (ph && !openDays.has(pd)) return [];
+      if (!ph && pd !== 0 && pd !== 6) break;
+    }
+  }
+  const month = Number(ymd.slice(5, 7));
+  return p.sched.filter(s => (s.dates ? s.dates.includes(ymd) : s.d.includes(d)) && (!s.m || s.m.includes(month)));
 }
 const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 function isOpen(p, t = nowJst()){
@@ -304,7 +323,7 @@ function openCard(id, fly){
     <span class="badge" style="background:${COLORS[st]}">${esc(LABEL[st])}</span>${st === "closed" ? `<span class="msg"> ${esc(nextOpen(p))}</span>` : ""}
     <dl class="kv">
       <dt>最終確認</dt><dd>${lastTxt}</dd>
-      <dt>利用時間</dt><dd>${esc(p.hours || "不明")}${p.approx ? "（目安）" : ""}</dd>
+      <dt>利用時間</dt><dd>${esc(p.hours || "不明")}${p.approx ? "（目安）" : ""}${isHoliday(nowJst().ymd) ? `<br><small>今日は${esc(HOLIDAYS[nowJst().ymd])}です${p.hol ? "（祝日の営業に合わせて表示しています）" : ""}</small>` : ""}</dd>
       ${p.memo ? `<dt>メモ</dt><dd>${esc(p.memo)}</dd>` : ""}
       ${p.piano ? `<dt>ピアノ</dt><dd>${esc(p.piano)}</dd>` : ""}
       <dt>場所</dt><dd>${esc(p.pref)}${esc(p.addr)}${p.posApprox ? "（地図の位置はおおよそ）" : ""}${d != null ? `（ここから${fmtDist(d)}）` : ""}</dd>
@@ -512,6 +531,7 @@ $("onlyOpen").onclick = e => { onlyOpen = !onlyOpen; e.currentTarget.setAttribut
 // ---------- 起動 ----------
 (async () => {
   try {
+    HOLIDAYS = await fetch("holidays.json", {cache: "no-cache"}).then(r => r.json()).then(j => j.holidays || {}).catch(() => ({}));
     const r = await fetch("pianos.json", {cache: "no-cache"});
     pianos = (await r.json()).pianos.filter(p => p.lat && p.lng);
   } catch { $("sheetBody").innerHTML = '<p class="msg" style="margin:12px 16px">ピアノのデータを読み込めませんでした</p>'; return; }

@@ -203,7 +203,35 @@
       6
      ],
      "o": "09:00",
-     "c": "17:00"
+     "c": "17:00",
+     "m": [
+      11,
+      12,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "d": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "09:00",
+     "c": "18:00",
+     "m": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
     }
    ],
    "status": "official",
@@ -215,7 +243,8 @@
     "2026-12-31",
     "2027-01-01"
    ],
-   "stpia": "https://stpia.jp/streetpiano/78/"
+   "stpia": "https://stpia.jp/streetpiano/78/",
+   "hol": "shift"
   },
   {
    "id": "O07",
@@ -272,7 +301,8 @@
     "2027-01-02",
     "2027-01-03"
    ],
-   "stpia": "https://stpia.jp/streetpiano/89/"
+   "stpia": "https://stpia.jp/streetpiano/89/",
+   "hol": "shift"
   },
   {
    "id": "O09",
@@ -362,7 +392,7 @@
    "city": "大垣市",
    "name": "日本昭和音楽村「YOSHI PIANO」",
    "hours": "9:00〜16:30",
-   "memo": "水曜休館。臨時休館やホール使用で弾けない場合あり",
+   "memo": "水曜休館（祝日は開館）。臨時休館やホール使用で弾けない場合あり",
    "official": "https://www.city.ogaki.lg.jp/ongaku/0000062698.html",
    "addr": "大垣市上石津町下山2011",
    "lat": 35.248245,
@@ -384,7 +414,8 @@
    ],
    "status": "official",
    "approx": false,
-   "piano": null
+   "piano": null,
+   "hol": "sun"
   },
   {
    "id": "O13",
@@ -576,7 +607,7 @@
    "city": "津市",
    "name": "朝津味 交流館「森のピアノ」",
    "hours": "土日祝 10:00〜15:00",
-   "memo": "不定休（祝日はアプリ上まだ判定していません）",
+   "memo": "不定休",
    "official": "https://asatsumi.jp/community/",
    "addr": "津市高野尾町5680",
    "lat": 34.795845,
@@ -595,7 +626,8 @@
    "status": "official",
    "approx": false,
    "piano": null,
-   "stpia": "https://stpia.jp/streetpiano/420/"
+   "stpia": "https://stpia.jp/streetpiano/420/",
+   "hol": "sun"
   },
   {
    "id": "O20",
@@ -635,7 +667,7 @@
    "city": "鳥羽市",
    "name": "鳥羽展望台 海女のテラス",
    "hours": "9:30〜16:15",
-   "memo": "水曜定休（旅行サイトの情報）。営業時間の15分前まで",
+   "memo": "水曜定休（旅行サイトの情報）。営業時間の15分前まで。祝日の扱いは未確認",
    "official": "https://www.toba-tenboudai.co.jp/about/",
    "addr": "鳥羽市国崎町字大岳3-3",
    "lat": 34.416225,
@@ -1075,7 +1107,8 @@
    "status": "official",
    "approx": true,
    "piano": null,
-   "stpia": "https://stpia.jp/streetpiano/95/"
+   "stpia": "https://stpia.jp/streetpiano/95/",
+   "hol": "sun"
   },
   {
    "id": "N09",
@@ -1150,7 +1183,8 @@
     "2027-01-02",
     "2027-01-03"
    ],
-   "stpia": "https://stpia.jp/streetpiano/422/"
+   "stpia": "https://stpia.jp/streetpiano/422/",
+   "hol": "shift"
   },
   {
    "id": "N12",
