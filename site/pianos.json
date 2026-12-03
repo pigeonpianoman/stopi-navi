@@ -989,16 +989,30 @@
    "pref": "愛知県",
    "city": "一宮市",
    "name": "名鉄一宮駅 コンコース「駅ピアノ138」",
-   "hours": null,
-   "memo": "2026年11月30日にXで演奏報告あり。一宮市観光協会が管理",
+   "hours": "12:00〜17:00",
+   "memo": "ピアノ横の掲示「ピアノ演奏時間 12:00〜17:00」（2026年11月のInstagram投稿の写真より）。一宮市が管理。曜日ごとの休みは未確認",
    "official": "https://www.chunichi.co.jp/article/817091",
    "addr": "一宮市",
    "lat": 35.30187,
    "lng": 136.793264,
    "posApprox": false,
-   "sched": null,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "12:00",
+     "c": "17:00"
+    }
+   ],
    "status": "official",
-   "approx": false,
+   "approx": true,
    "piano": null,
    "stpia": "https://stpia.jp/streetpiano/96/"
   },
