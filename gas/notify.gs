@@ -75,3 +75,10 @@ function go(s){
 function testMail() {
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'ストピナビ：通知のテスト', 'このメールが届いていれば、Gmail通知の準備はできています。');
 }
+
+// 権限の許可用：エディタでこの関数を選んで「実行」すると、「外部サービスへの接続」の許可画面が出る
+// （ステータス変更でSupabaseに接続するために必要。一度許可すればOK）
+function authorize() {
+  UrlFetchApp.fetch(SUPABASE_URL + '/rest/v1/', {muteHttpExceptions: true, headers: {apikey: SUPABASE_KEY}});
+  Logger.log('許可できました');
+}
