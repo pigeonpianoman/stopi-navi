@@ -1,0 +1,8 @@
+# Netlify の設定：site フォルダの中身だけを公開する（README や SQL は公開しない）
+[build]
+  publish = "site"
+
+[[headers]]
+  for = "/pianos.json"
+  [headers.values]
+    Cache-Control = "no-cache"

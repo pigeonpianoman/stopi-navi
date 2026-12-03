@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ストピナビ（試作版）</title>
+<meta name="theme-color" content="#151515">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<style>
+:root{--ink:#151515;--ivory:#fbf8f1;--line:#e4dfd3;--open:#1f9d55;--closed:#6b7280;--paused:#e0a100;--ng:#e2531d;--gone:#b9b4aa;--unk:#9aa3ad;--accent:#151515}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ivory);color:var(--ink);font:15px/1.5 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+#map{position:fixed;inset:0}
+.top{position:fixed;z-index:1000;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;gap:8px;align-items:center;background:linear-gradient(var(--ivory) 70%,transparent)}
+.brand{font-weight:800;font-size:17px;letter-spacing:.02em;margin-right:auto;display:flex;align-items:center;gap:8px}
+.keys{display:inline-flex;height:18px}.keys i{width:6px;background:var(--ink);margin-right:2px;border-radius:0 0 2px 2px}.keys i:nth-child(2n){height:11px;width:4px;margin-left:-4px;margin-right:0;background:#666}
+.chip{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.sheet{position:fixed;z-index:1000;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);max-height:46vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.tall{max-height:60vh}
+.sheet.min{max-height:calc(58px + env(safe-area-inset-bottom))}
+#sheetBody{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+#sheetBody>*{flex-shrink:0}
+#sheetBody>.list,#sheetBody>.card,#sheetBody>.form{flex:1 1 auto;min-height:0;overflow:auto}
+.sheet.min #sheetBody>*:not(h2):not(.card){display:none}
+.sheet.min .card>*:not(h3){display:none}
+.sheet.min .card h3{font-size:15px;margin:0}
+.grip{display:block;width:100%;height:24px;border:0;background:none;cursor:pointer;padding:0}
+.grip::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:8px auto 0}
+.tog{border:1.5px solid var(--ink);background:#fff;border-radius:999px;font:inherit;font-weight:700;font-size:13px;padding:2px 10px;cursor:pointer}
+.sheet h2{font-size:15px;margin:4px 16px 6px;display:flex;justify-content:space-between;gap:8px}
+.sheet h2 small{font-weight:400;color:#666}
+.list{overflow:auto;padding:0 8px 10px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.row b{display:block;font-size:15px}.row span{font-size:13px;color:#555}
+.row .dist{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;color:#333;white-space:nowrap}
+.card{padding:4px 16px 14px;overflow:auto}
+.card h3{margin:4px 0 2px;font-size:19px;line-height:1.3}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px;color:#fff;margin:6px 0}
+.kv{display:grid;grid-template-columns:5.5em 1fr;gap:4px 8px;font-size:14px;margin:8px 0}
+.kv dt{color:#666}.kv dd{margin:0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}
+.btn{min-height:52px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.ok{background:var(--open);color:#fff}.undo{width:100%;background:#fff;color:var(--ink);border:2px solid var(--ink);margin:10px 0 4px}
+.done{background:#eef7f1;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}.ng{background:var(--ng);color:#fff}
+.btn:disabled{opacity:.45}
+.links{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px}.links a{color:var(--ink);font-weight:700}
+.back{background:none;border:0;font:inherit;font-weight:700;padding:6px 0;cursor:pointer;color:#444}
+.msg{font-size:13px;color:#555;margin:4px 0}
+.toast{position:fixed;z-index:1100;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw;display:none}
+.mode{font-size:12px;color:#777;margin:0 16px 6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#444;margin:0 16px 4px}.legend span{display:inline-flex;align-items:center;gap:4px}.legend .dot{width:10px;height:10px;border-width:1px}
+button:focus-visible,a:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.leaflet-control-attribution{font-size:10px}
+.form{padding:4px 16px 16px;overflow:auto}
+.form h3{margin:4px 0 6px;font-size:18px}
+.form label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+.form label small{font-weight:400;color:#666}
+.form input[type=text],.form input[type=url],.form textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #bbb;border-radius:10px;background:#fff}
+.form textarea{min-height:84px;resize:vertical}
+.kinds{display:grid;gap:6px}.kinds label{display:flex;gap:8px;align-items:center;margin:0;font-weight:500;font-size:15px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
+.kinds input{width:18px;height:18px}
+.posbtns{display:flex;gap:8px;flex-wrap:wrap}.posbtns .tog{padding:6px 12px}
+.ask{background:#fff7e0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.ask .tog{margin-top:6px}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.photos figure{margin:0;position:relative}.photos img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.photos button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;cursor:pointer}
+.addrow{display:block;width:calc(100% - 16px);margin:4px 8px 6px;padding:10px;border:1.5px dashed var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+#pick{position:fixed;inset:0;z-index:1050;pointer-events:none;display:none}
+#pick .cross{position:absolute;left:50%;width:36px;height:36px;margin:-36px 0 0 -18px;font-size:34px;line-height:36px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+#pick .bar{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);pointer-events:auto;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#pick .bar p{margin:0 0 4px;width:100%;font-size:14px;font-weight:700}
+#pick .bar .btn{flex:1;min-height:46px}
+.legal{font-size:12px;color:#666;text-align:center;margin:14px 0 4px}.legal a,.msg a{color:inherit}
+</style>
+</head>
+<body>
+<div id="map" aria-label="ストリートピアノの地図"></div>
+<header class="top">
+  <div class="brand"><span class="keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>ストピナビ</div>
+  <button class="chip" id="onlyOpen" aria-pressed="false">今弾けるだけ</button>
+  <button class="chip" id="locate" aria-label="現在地">現在地</button>
+  <a class="chip" id="gAll" target="_blank" rel="noopener" style="display:none;text-decoration:none;color:inherit">Gマップ</a>
+</header>
+<div id="pick"><div class="cross" aria-hidden="true">📍</div><div class="bar"><p>地図を動かして、📍をピアノの場所に合わせてください</p><button class="btn undo" id="pickCancel" style="margin:0">やめる</button><button class="btn ok" id="pickOk">ここにする</button></div></div>
+<section class="sheet min" id="sheet" aria-live="polite"><button class="grip" id="grip" aria-label="一覧を開く・閉じる"></button><div id="sheetBody"><p class="msg" style="margin:12px 16px">読み込み中…</p></div></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+<script>
+{
+const C = window.STOPI_CONFIG || {};
+const COLORS = {open:"#1f9d55", closed:"#6b7280", paused:"#e0a100", ng:"#e2531d", gone:"#b9b4aa", unk:"#9aa3ad"};
+const LABEL = {open:"今やってる", closed:"時間外", paused:"休止の報告あり", ng:"さっき「ダメだった」報告", gone:"撤去・移転の報告あり", unk:"時間が不明"};
+const WD = ["日","月","火","水","木","金","土"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+let pianos = [], reports = [], here = null, selected = null, onlyOpen = false, markers = {};
+
+// ---------- 端末ID（登録なしで報告者を見分ける） ----------
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let deviceId = store.get("stopi.device", null);
+if (!deviceId) { deviceId = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36); store.set("stopi.device", deviceId); }
+
+// ---------- 報告の保存先（Supabase か、この端末の中） ----------
+const remote = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY);
+const api = (path, opt = {}) => fetch(C.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + path, {
+  ...opt, headers: {apikey: C.SUPABASE_ANON_KEY, ...(C.SUPABASE_ANON_KEY.startsWith("eyJ") ? {Authorization: "Bearer " + C.SUPABASE_ANON_KEY} : {}), "Content-Type": "application/json", ...(opt.headers || {})}
+});
+async function loadReports(){
+  const since = new Date(Date.now() - 48 * 3600e3).toISOString();
+  if (remote) {
+    try {
+      // device_id は他の人に見えないように取得しない
+      const r = await api("reports?select=id,piano_id,result,created_at&created_at=gte." + encodeURIComponent(since) + "&order=created_at.desc&limit=2000");
+      if (r.ok) reports = await r.json();
+    } catch { toast("報告を読み込めませんでした"); }
+  } else {
+    reports = store.get("stopi.localReports", []).filter(x => x.created_at >= since);
+  }
+}
+async function saveReport(rep){
+  if (remote) {
+    const body = {piano_id: rep.piano_id, result: rep.result, device_id: rep.device_id, distance_m: rep.distance_m};
+    const r = await api("reports?select=id", {method: "POST", headers: {Prefer: "return=representation"}, body: JSON.stringify(body)});
+    if (!r.ok) { console.error("report save failed", r.status, await r.text()); throw new Error("save failed"); }
+    rep.id = (await r.json())[0].id;
+  } else {
+    rep.id = "L" + Date.now();
+    const all = store.get("stopi.localReports", []); all.unshift(rep); store.set("stopi.localReports", all.slice(0, 500));
+  }
+  reports.unshift(rep);
+  return rep;
+}
+async function deleteReport(rep){
+  if (remote) {
+    const r = await api("rpc/undo_report", {method: "POST", body: JSON.stringify({p_id: rep.id, p_device: deviceId})});
+    if (!r.ok || (await r.json()) !== true) throw new Error("undo failed");
+  } else {
+    store.set("stopi.localReports", store.get("stopi.localReports", []).filter(x => x.id !== rep.id));
+  }
+  reports = reports.filter(x => x.id !== rep.id);
+}
+
+// ---------- 自分の報告と取り消し回数（この端末に保存） ----------
+const todayJst = () => new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Tokyo"}).format(new Date());
+function myReport(id){
+  const m = store.get("stopi.mine", {})[id];
+  return m && Date.now() - new Date(m.created_at) < (C.REPORT_LOCK_HOURS || 3) * 3600e3 ? m : null;
+}
+function setMyReport(id, rep){ const all = store.get("stopi.mine", {}); if (rep) all[id] = rep; else delete all[id]; store.set("stopi.mine", all); }
+function undoLeft(id){
+  const u = store.get("stopi.undo", {})[id];
+  const used = u && u.date === todayJst() ? u.n : 0;
+  return Math.max(0, (C.UNDO_LIMIT_PER_DAY ?? 2) - used);
+}
+function useUndo(id){
+  const all = store.get("stopi.undo", {}), u = all[id];
+  all[id] = {date: todayJst(), n: (u && u.date === todayJst() ? u.n : 0) + 1}; store.set("stopi.undo", all);
+}
+
+// ---------- 時刻（日本時間で判定） ----------
+function nowJst(){
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return {day: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday), min: (+p.hour) * 60 + (+p.minute), ymd: `${p.year}-${p.month}-${p.day}`};
+}
+// k日後の日付（日本時間）
+function ymdPlus(ymd, k){ const d = new Date(ymd + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); }
+// その日に使える時間帯（期間限定・休止日も考慮）
+function slotsOn(p, day, ymd){
+  if (!p.sched || (p.closedDates || []).includes(ymd)) return [];
+  return p.sched.filter(s => s.dates ? s.dates.includes(ymd) : s.d.includes(day));
+}
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+function isOpen(p, t = nowJst()){
+  if (!p.sched) return null;
+  return slotsOn(p, t.day, t.ymd).some(s => t.min >= toMin(s.o) && t.min < toMin(s.c));
+}
+function nextOpen(p){
+  if (!p.sched) return "";
+  const t = nowJst();
+  for (let k = 0; k < 15; k++) {
+    const day = (t.day + k) % 7;
+    const slots = slotsOn(p, day, ymdPlus(t.ymd, k)).map(s => toMin(s.o)).sort((a, b) => a - b);
+    const hit = slots.find(o => k > 0 || o > t.min);
+    if (hit != null) { const hh = String(Math.floor(hit / 60)), mm = String(hit % 60).padStart(2, "0"); return (k === 0 ? "今日" : k === 1 ? "明日" : k < 7 ? WD[day] + "曜" : ymdPlus(t.ymd, k).slice(5).replace("-", "/").replace(/^0/, "")) + " " + hh + ":" + mm + "から"; }
+  }
+  return "";
+}
+
+// ---------- 状態の判定 ----------
+function latestReport(id){ return reports.find(r => r.piano_id === id) || null; }
+function stateOf(p){
+  if (p.status === "moved") return "gone";
+  if (p.status === "paused") return "paused";
+  const last = latestReport(p.id);
+  if (last && last.result === "ng" && Date.now() - new Date(last.created_at) < (C.REPORT_FRESH_HOURS || 3) * 3600e3) return "ng";
+  const o = isOpen(p);
+  return o === null ? "unk" : o ? "open" : "closed";
+}
+const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "たった今" : m < 60 ? m + "分前" : m < 1440 ? Math.floor(m / 60) + "時間前" : Math.floor(m / 1440) + "日前"; };
+function distM(a, b){ const R = 6371000, r = x => x * Math.PI / 180; const dLat = r(b[0] - a[0]), dLng = r(b[1] - a[1]); const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+const fmtDist = m => m == null ? "" : m < 1000 ? Math.round(m) + "m" : (m / 1000).toFixed(m < 10000 ? 1 : 0) + "km";
+const toast = t => { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.display = "none", 3200); };
+
+// ---------- 地図 ----------
+const map = L.map("map", {zoomControl: false, attributionControl: false}).setView(C.DEFAULT_CENTER || [35.17, 136.88], C.DEFAULT_ZOOM || 11);
+// 出典は常に見える位置（上部バーのすぐ下）に出す（地図レイヤーより先に置く）
+map.attributionControl = L.control.attribution({position: "topright", prefix: false}).addTo(map);
+// 地図：OpenFreeMap（OpenStreetMapのデータ、登録・APIキー不要・商用利用可）。出典表示は消さないこと
+const OFM_ATTR = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+// 予備：OpenFreeMapが使えない端末・障害時は国土地理院「淡色地図」に自動で切り替える
+const GSI_ATTR = '出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
+let baseLayer = null, baseFallen = false;
+function useGsiBase(){
+  if (baseFallen) return; baseFallen = true;
+  if (baseLayer) { try { map.removeLayer(baseLayer); } catch(e){} }
+  baseLayer = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {minZoom: 5, maxZoom: 19, maxNativeZoom: 18, attribution: GSI_ATTR}).addTo(map);
+}
+function webglOk(){ try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch(e){ return false; } }
+// 地名・駅名・道路名を日本語表示にする（元のスタイルは英語名優先のため）
+function toJapaneseLabels(gl){
+  for (const ly of gl.getStyle().layers || []) {
+    if (ly.type !== "symbol") continue;
+    const tf = gl.getLayoutProperty(ly.id, "text-field");
+    if (tf && JSON.stringify(tf).includes("name")) gl.setLayoutProperty(ly.id, "text-field", ["coalesce", ["get", "name:ja"], ["get", "name"]]);
+  }
+}
+const mlLayer = L.maplibreGL || (window.MaplibreGLLeaflet && window.MaplibreGLLeaflet.maplibreGL);
+if (window.maplibregl && mlLayer && webglOk()) {
+  try {
+    baseLayer = mlLayer({style: "https://tiles.openfreemap.org/styles/liberty", attributionControl: {customAttribution: OFM_ATTR}}).addTo(map);
+    const gl = baseLayer.getMaplibreMap();
+    let loaded = false;
+    gl.on("load", () => { loaded = true; try { toJapaneseLabels(gl); } catch(e){ console.warn(e); } });
+    gl.on("error", e => { if (!loaded) { console.warn("OpenFreeMap error → 地理院タイルへ", e && e.error); useGsiBase(); } });
+    setTimeout(() => { if (!loaded) useGsiBase(); }, 10000);
+  } catch(e) { console.warn(e); useGsiBase(); }
+} else useGsiBase();
+const placeAttr = () => { const t = document.querySelector("header.top"); const c = document.querySelector(".leaflet-top.leaflet-right"); if (t && c) c.style.top = t.getBoundingClientRect().bottom + "px"; };
+placeAttr(); addEventListener("resize", placeAttr);
+let hereMarker = null;
+
+function drawMarkers(){
+  for (const p of pianos) {
+    const st = stateOf(p), show = !onlyOpen || st === "open";
+    let m = markers[p.id];
+    if (!m) {
+      m = L.circleMarker([p.lat, p.lng], {radius: 11, weight: 2, color: "#fff", fillOpacity: 1, bubblingMouseEvents: false});
+      m.on("click", () => openCard(p.id, true));
+      markers[p.id] = m;
+    }
+    m.setStyle({fillColor: COLORS[st]});
+    if (show && !map.hasLayer(m)) m.addTo(map);
+    if (!show && map.hasLayer(m)) map.removeLayer(m);
+  }
+}
+const legend = () => `<div class="legend">${["open","closed","ng","paused","gone"].map(k => `<span><i class="dot" style="background:${COLORS[k]}"></i>${LABEL[k]}</span>`).join("")}</div>`;
+
+const isMin = () => $("sheet").classList.contains("min");
+function setMin(on){ $("sheet").classList.toggle("min", on); for (const t of document.querySelectorAll("[data-tog]")) t.textContent = on ? "開く ▲" : "閉じる ▼"; }
+function bindTog(){ for (const t of document.querySelectorAll("[data-tog]")) t.onclick = e => { e.stopPropagation(); setMin(!isMin()); }; }
+function renderList(){
+  selected = null; $("sheet").classList.remove("tall");
+  let rows = pianos.map(p => ({p, st: stateOf(p), d: here ? distM(here, [p.lat, p.lng]) : null}));
+  if (onlyOpen) rows = rows.filter(r => r.st === "open");
+  rows.sort((a, b) => here ? a.d - b.d : a.p.id.localeCompare(b.p.id));
+  const open = rows.filter(r => r.st === "open").length;
+  $("sheetBody").innerHTML = `<h2><span>${here ? "近い順" : "一覧"} <small>${onlyOpen ? rows.length + "台" : "今やってる " + open + "台 / " + rows.length + "台"}</small></span><button class="tog" data-tog>${isMin() ? "開く ▲" : "閉じる ▼"}</button></h2>${legend()}
+    <p class="mode">${remote ? "" : "お試しモード：報告はこの端末だけに保存されます"}</p>
+    <button class="addrow" id="addPiano">＋ ここにないピアノを教える</button>
+    <div class="list">${rows.slice(0, 60).map(r => `<button class="row" data-id="${esc(r.p.id)}"><i class="dot" style="background:${COLORS[r.st]}"></i><span style="flex:1"><b>${esc(r.p.name)}</b><span>${esc(r.p.city)}・${esc(LABEL[r.st])}</span></span><span class="dist">${fmtDist(r.d)}</span></button>`).join("") || '<p class="msg" style="padding:12px">今やっているピアノはありません</p>'}<p class="legal">${C.YOUTUBE_URL ? `運営：<a href="${esc(C.YOUTUBE_URL)}" target="_blank" rel="noopener">鳩ピアノチャンネル</a><br>` : "運営：鳩ピアノチャンネル<br>"}<a href="legal.html#terms">利用規約</a>・<a href="legal.html#privacy">プライバシーポリシー</a>・<a href="legal.html#contact">お問い合わせ</a></p></div>`;
+  for (const b of document.querySelectorAll(".row")) b.onclick = () => openCard(b.dataset.id, true);
+  $("addPiano").onclick = () => openForm(null);
+  bindTog();
+}
+
+function flyAbove(ll, z){
+  const top = document.querySelector(".top").getBoundingClientRect().bottom;
+  const sheetTop = $("sheet").getBoundingClientRect().top || innerHeight * .5;
+  const offset = innerHeight / 2 - (top + sheetTop) / 2;   // 見えている地図の真ん中にピアノが来るようにずらす
+  map.flyTo(map.unproject(map.project(ll, z).add([0, offset]), z), z, {duration: .6});
+}
+function openCard(id, fly){
+  const p = pianos.find(x => x.id === id); if (!p) return;
+  selected = id;
+  const st = stateOf(p), last = latestReport(id), d = here ? distM(here, [p.lat, p.lng]) : null;
+  const mine = myReport(id), left = undoLeft(id);
+  $("sheet").classList.add("tall"); setMin(false);
+  if (fly) flyAbove([p.lat, p.lng], Math.max(map.getZoom(), 15));
+  const lastTxt = last ? `${ago(last.created_at)}に「${last.result === "ok" ? "弾けた" : "ダメだった"}」` : "まだ報告がありません";
+  const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
+  $("sheetBody").innerHTML = `<div class="card">
+    <button class="back" id="back">← 一覧にもどる</button>
+    <h3>${esc(p.name)}</h3><button class="tog" data-tog style="float:right;margin-top:-26px">閉じる ▼</button>
+    <span class="badge" style="background:${COLORS[st]}">${esc(LABEL[st])}</span>${st === "closed" ? `<span class="msg"> ${esc(nextOpen(p))}</span>` : ""}
+    <dl class="kv">
+      <dt>最終確認</dt><dd>${lastTxt}</dd>
+      <dt>利用時間</dt><dd>${esc(p.hours || "不明")}${p.approx ? "（目安）" : ""}</dd>
+      ${p.memo ? `<dt>メモ</dt><dd>${esc(p.memo)}</dd>` : ""}
+      ${p.piano ? `<dt>ピアノ</dt><dd>${esc(p.piano)}</dd>` : ""}
+      <dt>場所</dt><dd>${esc(p.pref)}${esc(p.addr)}${p.posApprox ? "（地図の位置はおおよそ）" : ""}${d != null ? `（ここから${fmtDist(d)}）` : ""}</dd>
+    </dl>
+    ${mine ? `<div class="done"><b>報告済み</b>：${ago(mine.created_at)}に「${mine.result === "ok" ? "弾けた" : "ダメだった"}」と報告しました</div>
+    <button class="btn undo" id="rUndo" ${left ? "" : "disabled"}>${left ? `報告を取り消す（今日はあと${left}回）` : "今日はもう取り消せません"}</button>
+    <p class="msg" id="rMsg">${left ? "取り消すと、もう一度「弾けた／ダメだった」を選べます" : "取り消しは1つのピアノにつき1日" + (C.UNDO_LIMIT_PER_DAY ?? 2) + "回までです"}</p>`
+    : `<div class="btns"><button class="btn ok" id="rOk">弾けた！</button><button class="btn ng" id="rNg">ダメだった→次を探す</button></div>
+    <p class="msg" id="rMsg">${C.REPORT_RADIUS_M ? "報告はピアノの近く（" + C.REPORT_RADIUS_M + "m以内）でできます" : "テスト設定：どこからでも報告できます"}</p><p class="msg">報告すると<a href="legal.html#terms">利用規約</a>と<a href="legal.html#privacy">プライバシーポリシー</a>に同意したものとみなします</p>`}
+    ${!p.sched ? `<div class="ask">利用時間がまだ分かっていません。現地の掲示や公式の案内を見たら教えてください。<br><button class="tog" id="askHours">利用時間を教える</button></div>` : ""}
+    <div class="links"><a href="${gmaps}" target="_blank" rel="noopener">Googleマップで行き方</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Googleマップで見る</a>${p.official ? `<a href="${esc(p.official)}" target="_blank" rel="noopener">公式情報</a>` : ""}<a href="${esc(p.stpia || "https://stpia.jp/map")}" target="_blank" rel="noopener">${p.stpia ? "STPIAのページ" : "STPIAの地図で見る"}</a></div>
+  </div>`;
+  $("sheetBody").querySelector(".card").insertAdjacentHTML("beforeend", `<button class="back" id="fixInfo" style="margin-top:12px">✎ 情報が違う・変わったことを知らせる</button>`);
+  $("fixInfo").onclick = () => openForm(p);
+  if ($("askHours")) $("askHours").onclick = () => openForm(p, "hours");
+  $("back").onclick = renderList; bindTog();
+  if (mine) $("rUndo").onclick = () => undo(p, mine);
+  else { $("rOk").onclick = () => report(p, "ok"); $("rNg").onclick = () => report(p, "ng"); }
+}
+
+// ---------- 報告 ----------
+function getPos(){
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error("no geo"));
+    navigator.geolocation.getCurrentPosition(g => res([g.coords.latitude, g.coords.longitude]), rej, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+  });
+}
+async function report(p, result){
+  const btns = [$("rOk"), $("rNg")]; btns.forEach(b => b.disabled = true);
+  if (myReport(p.id)) { openCard(p.id); return; }
+  let dist = null;
+  try { here = await getPos(); showHere(); dist = Math.round(distM(here, [p.lat, p.lng])); }
+  catch { if (C.REPORT_RADIUS_M) { $("rMsg").textContent = "現在地が取れませんでした。位置情報の許可を確認してください"; btns.forEach(b => b.disabled = false); return; } }
+  if (C.REPORT_RADIUS_M && dist > C.REPORT_RADIUS_M) { $("rMsg").textContent = `ピアノから${fmtDist(dist)}離れています。近くに着いてから報告してください`; btns.forEach(b => b.disabled = false); return; }
+  try {
+    const saved = await saveReport({piano_id: p.id, result, device_id: deviceId, distance_m: dist, created_at: new Date().toISOString()});
+    setMyReport(p.id, {id: saved.id, result, created_at: saved.created_at});
+    const mine = store.get("stopi.myCount", 0) + 1; store.set("stopi.myCount", mine);
+    drawMarkers();
+    if (result === "ok") { toast(`報告ありがとう！（あなたの報告 ${mine}件目）`); openCard(p.id); }
+    else suggestNext(p);
+  } catch { $("rMsg").textContent = "送信できませんでした。電波の良いところでもう一度お試しください"; btns.forEach(b => b.disabled = false); }
+}
+async function undo(p, mine){
+  if (!undoLeft(p.id)) return;
+  $("rUndo").disabled = true;
+  try {
+    await deleteReport(mine);
+    useUndo(p.id); setMyReport(p.id, null);
+    const mc = store.get("stopi.myCount", 0); store.set("stopi.myCount", Math.max(0, mc - 1));
+    drawMarkers(); openCard(p.id); toast("報告を取り消しました");
+  } catch {
+    $("rMsg").textContent = "取り消せませんでした（報告から時間が経ちすぎているか、通信エラーです）"; $("rUndo").disabled = false;
+  }
+}
+function suggestNext(from){
+  const base = here || [from.lat, from.lng];
+  const rows = pianos.filter(p => p.id !== from.id && stateOf(p) === "open").map(p => ({p, d: distM(base, [p.lat, p.lng])})).sort((a, b) => a.d - b.d).slice(0, 5);
+  $("sheetBody").innerHTML = `<h2>近くで今やっているピアノ<small>報告ありがとう！</small></h2><div class="list">${rows.map(r => `<button class="row" data-id="${esc(r.p.id)}"><i class="dot" style="background:${COLORS.open}"></i><span style="flex:1"><b>${esc(r.p.name)}</b><span>${esc(r.p.city)}・${esc(r.p.hours)}</span></span><span class="dist">${fmtDist(r.d)}</span></button>`).join("") || '<p class="msg" style="padding:12px">近くで今やっているピアノは見つかりませんでした</p>'}<button class="back" id="back" style="margin:8px">← 一覧にもどる</button></div>`;
+  for (const b of document.querySelectorAll(".row")) b.onclick = () => openCard(b.dataset.id, true);
+  $("back").onclick = renderList;
+  $("sheet").classList.add("tall"); setMin(false);
+}
+
+// ---------- 投稿（ピアノ追加・情報の修正） ----------
+const KINDS = [["hours", "利用時間が違う・分かった"], ["gone", "撤去されていた"], ["paused", "休止中・使えなくなっていた"], ["place", "地図の位置がずれている"], ["other", "その他"]];
+const NOTE_HINT = {hours: "例：毎日10:00〜20:00、第2火曜は休み（掲示を見た日も書いてもらえると助かります）", gone: "例：12月1日に行ったらピアノがなくなっていた", paused: "例：改装工事のため来年3月まで休止と掲示があった", place: "例：駅の2階、改札を出て右側", other: ""};
+let formPos = null;
+async function sendSuggestion(x){
+  if (remote) {
+    const r = await api("rpc/submit_suggestion", {method: "POST", body: JSON.stringify({p_kind: x.kind, p_piano_id: x.piano_id || "", p_name: x.name || "", p_place: x.place || "", p_hours: x.hours || "", p_note: x.note || "", p_url: x.url || "", p_lat: x.lat ?? null, p_lng: x.lng ?? null, p_device: deviceId, p_photos: x.photos && x.photos.length ? x.photos : null})});
+    if (!r.ok) { const t = await r.text(); console.error("submit failed", r.status, t); throw new Error(/limit/.test(t) ? "limit" : "failed"); }
+  } else {
+    const all = store.get("stopi.localSubmissions", []); all.unshift({...x, photos: (x.photos || []).length, created_at: new Date().toISOString()}); store.set("stopi.localSubmissions", all.slice(0, 100));
+  }
+}
+// 写真を長辺1600px以内のJPEGに縮小する（撮影場所などのEXIF情報もここで消える）
+async function shrinkPhoto(file){
+  const bmp = await createImageBitmap(file, {imageOrientation: "from-image"});
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  for (const q of [0.82, 0.7, 0.55]) {
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+    if (b && b.size < 1.9e6) return b;
+  }
+  throw new Error("too big");
+}
+async function uploadPhotos(list){
+  if (!list.length || !remote) return [];
+  const paths = [];
+  for (const b of list) {
+    const path = deviceId + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + ".jpg";
+    const r = await fetch(C.SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/submission-photos/" + path, {method: "POST", headers: {apikey: C.SUPABASE_ANON_KEY, ...(C.SUPABASE_ANON_KEY.startsWith("eyJ") ? {Authorization: "Bearer " + C.SUPABASE_ANON_KEY} : {}), "Content-Type": "image/jpeg", "x-upsert": "false"}, body: b});
+    if (!r.ok) { console.error("photo upload failed", r.status, await r.text()); throw new Error("photo"); }
+    paths.push(path);
+  }
+  return paths;
+}
+function openForm(p, kind){
+  selected = p ? p.id : null; formPos = null;
+  $("sheet").classList.add("tall"); setMin(false);
+  const add = !p;
+  $("sheetBody").innerHTML = `<div class="form">
+    <button class="back" id="fBack">← もどる</button>
+    <h3>${add ? "ここにないピアノを教える" : "「" + esc(p.name) + "」について知らせる"}</h3>
+    <p class="msg">いただいた情報は運営（鳩ピアノ）が確認してから反映します。お名前や連絡先などの個人情報は書かないでください。</p>
+    ${add ? `
+      <label for="fName">ピアノ・施設の名前 <small>（必須）</small></label><input type="text" id="fName" maxlength="80" placeholder="例：〇〇駅 東口コンコース">
+      <label for="fPlace">場所・住所 <small>（分かる範囲で）</small></label><input type="text" id="fPlace" maxlength="150" placeholder="例：名古屋市中村区〇〇 〇〇ビル1階">
+      <label>地図の位置 <small>（必須）</small></label>
+      <div class="posbtns"><button class="tog" id="fHere">現在地にする</button><button class="tog" id="fPick">地図で選ぶ</button></div><p class="msg" id="fPosMsg">まだ選ばれていません</p>
+      <label for="fHours">利用時間 <small>（分かれば）</small></label><input type="text" id="fHours" maxlength="150" placeholder="例：毎日10:00〜20:00">`
+    : `
+      <label>どんなこと？</label>
+      <div class="kinds">${KINDS.map(([k, t]) => `<label><input type="radio" name="fKind" value="${k}" ${k === (kind || "hours") ? "checked" : ""}>${t}</label>`).join("")}</div>
+      <div id="fHoursWrap"><label for="fHours">正しい利用時間</label><input type="text" id="fHours" maxlength="150" placeholder="例：毎日10:00〜20:00（第2火曜休み）"></div>
+      <div id="fPosWrap"><label>正しい位置</label><div class="posbtns"><button class="tog" id="fHere">現在地にする</button><button class="tog" id="fPick">地図で選ぶ</button></div><p class="msg" id="fPosMsg">まだ選ばれていません</p></div>`}
+    <label for="fNote">くわしく <small>（任意）</small></label><textarea id="fNote" maxlength="600"></textarea>
+    <label>写真 <small>（利用時間の看板やピアノの様子など。3枚まで・任意）</small></label>
+    <input type="file" id="fPhoto" accept="image/*" multiple style="font-size:14px">
+    <div class="photos" id="fPhotos"></div>
+    <p class="msg">人の顔が写らないようにお願いします。写真は運営が確認に使うだけで、公開しません。</p>
+    <label for="fUrl">情報源のURL <small>（公式サイトやSNSの投稿など。任意）</small></label><input type="url" id="fUrl" maxlength="400" placeholder="https://">
+    <button class="btn ok" id="fSend" style="width:100%;margin-top:16px">送る</button>
+    <p class="msg" id="fMsg">送ると<a href="legal.html#terms">利用規約</a>と<a href="legal.html#privacy">プライバシーポリシー</a>に同意したものとみなします</p>
+  </div>`;
+  const curKind = () => add ? "add" : document.querySelector("input[name=fKind]:checked").value;
+  const sync = () => {
+    if (add) return;
+    const k = curKind();
+    $("fHoursWrap").style.display = k === "hours" ? "" : "none";
+    $("fPosWrap").style.display = k === "place" ? "" : "none";
+    $("fNote").placeholder = NOTE_HINT[k] || "";
+  };
+  for (const r of document.querySelectorAll("input[name=fKind]")) r.onchange = sync;
+  sync();
+  if (add) $("fNote").placeholder = "例：2階のエスカレーター横。土日はイベントで使えないことが多い";
+  const photos = [];
+  const drawPhotos = () => { $("fPhotos").innerHTML = photos.map((b, i) => `<figure><img src="${URL.createObjectURL(b)}" alt="写真${i + 1}"><button data-rm="${i}" aria-label="写真${i + 1}を外す">×</button></figure>`).join(""); for (const b of document.querySelectorAll("[data-rm]")) b.onclick = () => { photos.splice(+b.dataset.rm, 1); drawPhotos(); }; };
+  $("fPhoto").onchange = async e => {
+    for (const f of [...e.target.files]) {
+      if (photos.length >= 3) { toast("写真は3枚までです"); break; }
+      try { photos.push(await shrinkPhoto(f)); } catch { toast("この写真は読み込めませんでした"); }
+    }
+    e.target.value = ""; drawPhotos();
+  };
+  const setPos = (ll, how) => { formPos = [Math.round(ll[0] * 1e6) / 1e6, Math.round(ll[1] * 1e6) / 1e6]; $("fPosMsg").textContent = how + "で選びました（" + formPos[0].toFixed(5) + ", " + formPos[1].toFixed(5) + "）"; };
+  $("fHere").onclick = async () => { try { here = await getPos(); showHere(); setPos(here, "現在地"); } catch { toast("現在地が取れませんでした。「地図で選ぶ」を使ってください"); } };
+  $("fPick").onclick = () => startPick(p ? [p.lat, p.lng] : here, ll => setPos(ll, "地図"));
+  $("fBack").onclick = () => p ? openCard(p.id) : renderList();
+  $("fSend").onclick = async () => {
+    const k = curKind(), v = id => ($(id) ? $(id).value.trim() : "");
+    const x = {kind: k, piano_id: p ? p.id : "", name: v("fName"), place: v("fPlace"), hours: k === "hours" || add ? v("fHours") : "", note: v("fNote"), url: v("fUrl")};
+    if (formPos && (add || k === "place")) { x.lat = formPos[0]; x.lng = formPos[1]; }
+    const err = add && !x.name ? "ピアノ・施設の名前を入れてください"
+      : add && !formPos ? "地図の位置を選んでください"
+      : k === "hours" && !x.hours ? "正しい利用時間を入れてください"
+      : k === "place" && !formPos ? "正しい位置を選んでください"
+      : k === "other" && !x.note ? "「くわしく」に内容を書いてください"
+      : x.url && !/^https?:\/\//.test(x.url) ? "URLは http から始まる形で入れてください" : "";
+    if (err) { $("fMsg").textContent = err; return; }
+    $("fSend").disabled = true; $("fMsg").textContent = photos.length ? "写真を送信中…" : "送信中…";
+    try {
+      x.photos = await uploadPhotos(photos);
+      $("fMsg").textContent = "送信中…";
+      await sendSuggestion(x);
+      toast(remote ? "ありがとう！確認してから反映します" : "お試しモード：この端末にだけ保存しました");
+      p ? openCard(p.id) : renderList();
+    } catch (e) {
+ $("fMsg").textContent = e.message === "photo" ? "写真を送れませんでした。電波の良いところでもう一度お試しください" : e.message === "limit" ? "今日はこれ以上送れません（1日10件まで）。また明日お願いします" : "送信できませんでした。電波の良いところでもう一度お試しください";
+      $("fSend").disabled = false;
+    }
+  };
+}
+// 地図の真ん中に📍を出して、場所を選んでもらう
+function startPick(center, done){
+  const top = document.querySelector(".top").getBoundingClientRect().bottom;
+  $("sheet").style.display = "none"; $("pick").style.display = "block";
+  const bar = document.querySelector("#pick .bar").getBoundingClientRect();
+  const y = (top + bar.top) / 2;
+  document.querySelector("#pick .cross").style.top = y + "px";
+  if (center) map.setView(map.unproject(map.project(center, 17).add([0, innerHeight / 2 - y]), 17), 17);
+  const end = () => { $("pick").style.display = "none"; $("sheet").style.display = ""; };
+  $("pickCancel").onclick = end;
+  $("pickOk").onclick = () => { const ll = map.containerPointToLatLng([innerWidth / 2, y]); end(); done([ll.lat, ll.lng]); };
+}
+
+$("grip").onclick = () => setMin(!isMin());
+if (C.MYMAPS_URL) { $("gAll").href = C.MYMAPS_URL; $("gAll").style.display = "inline-flex"; $("gAll").style.alignItems = "center"; }
+map.on("click", () => setMin(true));
+
+// ---------- 現在地・フィルター ----------
+function showHere(){
+  if (!here) return;
+  if (!hereMarker) hereMarker = L.circleMarker(here, {radius: 7, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1}).addTo(map);
+  else hereMarker.setLatLng(here);
+}
+$("locate").onclick = async () => {
+  try { here = await getPos(); showHere(); map.flyTo(here, 14, {duration: .6}); if (!selected && !document.querySelector(".form")) renderList(); }
+  catch { toast("現在地が取れませんでした。位置情報の許可を確認してください"); }
+};
+$("onlyOpen").onclick = e => { onlyOpen = !onlyOpen; e.currentTarget.setAttribute("aria-pressed", onlyOpen); drawMarkers(); if (!selected && !document.querySelector(".form")) renderList(); };
+
+// ---------- 起動 ----------
+(async () => {
+  try {
+    const r = await fetch("pianos.json", {cache: "no-cache"});
+    pianos = (await r.json()).pianos.filter(p => p.lat && p.lng);
+  } catch { $("sheetBody").innerHTML = '<p class="msg" style="margin:12px 16px">ピアノのデータを読み込めませんでした</p>'; return; }
+  await loadReports();
+  drawMarkers(); renderList();
+  getPos().then(g => { here = g; showHere(); if (!selected && !document.querySelector(".form")) renderList(); }).catch(() => {});
+  setInterval(async () => { await loadReports(); drawMarkers(); if (document.querySelector(".form") || $("pick").style.display === "block") return; if (selected) openCard(selected); else renderList(); }, 60000);
+})();
+}
+</script>
+</body>
+</html>

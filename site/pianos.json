@@ -1,0 +1,1258 @@
+{
+ "updated": "2026-12-01",
+ "source": "自治体・施設・メーカー・報道の公開情報（公式情報ベース）",
+ "pianos": [
+  {
+   "id": "O01",
+   "pref": "愛知県",
+   "city": "名古屋市",
+   "name": "JRセントラルタワーズ 2階",
+   "hours": "11:00〜17:00",
+   "memo": "待ちがいれば1人5分まで",
+   "official": "https://www.city.nagoya.jp/kankou/bunka/1017172/1017788.html",
+   "addr": "名古屋市中村区名駅1-1-3",
+   "lat": 35.17139,
+   "lng": 136.88278,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "11:00",
+     "c": "17:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/703/"
+  },
+  {
+   "id": "O02",
+   "pref": "愛知県",
+   "city": "名古屋市",
+   "name": "ナディアパーク 2階アトリウム",
+   "hours": "11:00〜18:00",
+   "memo": "2026年12月の休止日：2・4・5・6・12・13・14・18・20・24日。1人10分まで、歌唱・合奏禁止",
+   "official": "https://www.nadyapark.jp/event/streetpiano/",
+   "addr": "名古屋市中区栄3-18-1",
+   "lat": 35.165794,
+   "lng": 136.904938,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "11:00",
+     "c": "18:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "closedDates": [
+    "2026-12-02",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-18",
+    "2026-12-20",
+    "2026-12-24"
+   ],
+   "stpia": "https://stpia.jp/streetpiano/70/"
+  },
+  {
+   "id": "O03",
+   "pref": "愛知県",
+   "city": "名古屋市",
+   "name": "地下鉄東山線 本陣駅 本陣ギャラリー",
+   "hours": "10:00〜18:00（金曜は20:00まで）",
+   "memo": null,
+   "official": "https://www.city.nagoya.jp/kankou/bunka/1017172/1017788.html",
+   "addr": "名古屋市中村区",
+   "lat": 35.177035,
+   "lng": 136.867355,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6
+     ],
+     "o": "10:00",
+     "c": "18:00"
+    },
+    {
+     "d": [
+      5
+     ],
+     "o": "10:00",
+     "c": "20:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/69/"
+  },
+  {
+   "id": "O04",
+   "pref": "愛知県",
+   "city": "豊橋市",
+   "name": "JR豊橋駅 東西自由連絡通路",
+   "hours": "24時間（再設置後は要確認）",
+   "memo": "2025年6月23日に再設置。順番待ちがいれば平日10分・土日祝15分まで",
+   "official": "https://www.city.toyohashi.lg.jp/item/119094.htm",
+   "addr": "豊橋市花田町（豊橋観光案内所向かい）",
+   "lat": 34.762225,
+   "lng": 137.381588,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "00:00",
+     "c": "24:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/93/"
+  },
+  {
+   "id": "O05",
+   "pref": "愛知県",
+   "city": "岡崎市",
+   "name": "JR岡崎駅 2階（OKAZAKI STREET PIANO）",
+   "hours": "7:00〜21:00",
+   "memo": "イベント・調律時は使えない場合あり",
+   "official": "https://www.city.okazaki.lg.jp/1550/1556/1602/p037450.html",
+   "addr": "岡崎市",
+   "lat": 34.925314,
+   "lng": 137.15742,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "07:00",
+     "c": "21:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/91/"
+  },
+  {
+   "id": "O06",
+   "pref": "愛知県",
+   "city": "春日井市",
+   "name": "都市緑化植物園 緑の相談所",
+   "hours": "9:00〜17:00（4〜10月は18:00まで）",
+   "memo": "月曜休園（祝日なら翌平日）。講座等で使用制限の場合あり",
+   "official": "https://www.city.kasugai.lg.jp/shisei/shisetsu/sonota/syokubutsuen/1028804.html",
+   "addr": "春日井市細野町3249-1",
+   "lat": 35.304325,
+   "lng": 137.063278,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "09:00",
+     "c": "17:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "closedDates": [
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01"
+   ],
+   "stpia": "https://stpia.jp/streetpiano/78/"
+  },
+  {
+   "id": "O07",
+   "pref": "愛知県",
+   "city": "春日井市",
+   "name": "JR高蔵寺駅",
+   "hours": null,
+   "memo": "現在の状況は未確認",
+   "official": "https://www.city.kasugai.lg.jp/shimin/bunka/ivent_other/1004270/1028002/index.html",
+   "addr": "春日井市高蔵寺町",
+   "lat": 35.264242,
+   "lng": 137.04338,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/77/"
+  },
+  {
+   "id": "O08",
+   "pref": "愛知県",
+   "city": "新城市",
+   "name": "新城文化会館 2階ロビー",
+   "hours": "9:00〜16:00",
+   "memo": "月曜休館（祝日なら翌平日）、12/29〜1/3休館",
+   "official": "https://www.shinshiro-bunka.jp/topics/post8164",
+   "addr": "新城市下川1-1",
+   "lat": 34.900501,
+   "lng": 137.500046,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "09:00",
+     "c": "16:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "closedDates": [
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03"
+   ],
+   "stpia": "https://stpia.jp/streetpiano/89/"
+  },
+  {
+   "id": "O09",
+   "pref": "愛知県",
+   "city": "常滑市",
+   "name": "セントレア 第1ターミナル4階「ひこうピ」",
+   "hours": "6:00〜22:30（スカイタウンの開館時間）",
+   "memo": "イベント・調律で中止あり（公式に中止日カレンダー）",
+   "official": "https://www.centrair.jp/event/enjoy/hikoupi/index.html",
+   "addr": "常滑市セントレア1-1",
+   "lat": 34.858509,
+   "lng": 136.809021,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "06:00",
+     "c": "22:30"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/75/"
+  },
+  {
+   "id": "O10",
+   "pref": "愛知県",
+   "city": "扶桑町",
+   "name": "名鉄柏森駅 改札前「駅＆まちピアノ」",
+   "hours": null,
+   "memo": null,
+   "official": "https://www.chunichi.co.jp/",
+   "addr": "丹羽郡扶桑町",
+   "lat": 35.344743,
+   "lng": 136.900655,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/102/"
+  },
+  {
+   "id": "O11",
+   "pref": "岐阜県",
+   "city": "大垣市",
+   "name": "JR大垣駅 南北自由通路「おおがき駅ピアノ」",
+   "hours": "10:00〜20:00",
+   "memo": "10分程度で譲り合い。歌唱・他楽器は禁止",
+   "official": "https://www.city.ogaki.lg.jp/0000059987.html",
+   "addr": "大垣市",
+   "lat": 35.366649,
+   "lng": 136.61657,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "20:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/367/"
+  },
+  {
+   "id": "O12",
+   "pref": "岐阜県",
+   "city": "大垣市",
+   "name": "日本昭和音楽村「YOSHI PIANO」",
+   "hours": "9:00〜16:30",
+   "memo": "水曜休館。臨時休館やホール使用で弾けない場合あり",
+   "official": "https://www.city.ogaki.lg.jp/ongaku/0000062698.html",
+   "addr": "大垣市上石津町下山2011",
+   "lat": 35.248245,
+   "lng": 136.493958,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6
+     ],
+     "o": "09:00",
+     "c": "16:30"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null
+  },
+  {
+   "id": "O13",
+   "pref": "岐阜県",
+   "city": "大垣市",
+   "name": "松栄楽器本店「258ピアノ」",
+   "hours": null,
+   "memo": "国道258号沿いのガラス面に設置",
+   "official": "http://www.sho-ei-gakki.co.jp/streetpiano258.html",
+   "addr": "大垣市旭町1-1",
+   "lat": 35.359631,
+   "lng": 136.624771,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null
+  },
+  {
+   "id": "O14",
+   "pref": "岐阜県",
+   "city": "郡上市",
+   "name": "日本まん真ん中センター 373ホール",
+   "hours": "10:00〜17:00",
+   "memo": "センターの利用状況による",
+   "official": "https://www.city.gujo.gifu.jp/admin/info/post-2268.html",
+   "addr": "郡上市美並町白山430-4",
+   "lat": 35.658298,
+   "lng": 136.972137,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "17:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null
+  },
+  {
+   "id": "O15",
+   "pref": "岐阜県",
+   "city": "岐阜市",
+   "name": "岐阜市役所 1階 ミンナト",
+   "hours": "8:00〜20:00",
+   "memo": "12/29〜1/3は不可。貸出利用で弾けない日あり（公式にPDF）",
+   "official": "https://www.city.gifu.lg.jp/info/chousha/1009515/1028946.html",
+   "addr": "岐阜市司町40-1",
+   "lat": 35.426994,
+   "lng": 136.760193,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "08:00",
+     "c": "20:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "closedDates": [
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03"
+   ],
+   "stpia": "https://stpia.jp/streetpiano/364/"
+  },
+  {
+   "id": "O16",
+   "pref": "岐阜県",
+   "city": "岐阜市",
+   "name": "柳ケ瀬グラッスル35 本館2階",
+   "hours": "10:00〜17:00（基本毎日）",
+   "memo": "ヤマハのグランドピアノ",
+   "official": "https://glasstle35.jp/t_event/stpiano/",
+   "addr": "岐阜市柳ケ瀬通",
+   "lat": 35.419128,
+   "lng": 136.759628,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "17:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/365/"
+  },
+  {
+   "id": "O17",
+   "pref": "三重県",
+   "city": "伊賀市",
+   "name": "JR伊賀上野駅 待合室",
+   "hours": "9:00〜17:30",
+   "memo": "駅業務に支障がある場合は利用制限あり",
+   "official": "https://www.city.iga.lg.jp/0000011648.html",
+   "addr": "伊賀市",
+   "lat": 34.788862,
+   "lng": 136.122658,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "09:00",
+     "c": "17:30"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/700/"
+  },
+  {
+   "id": "O18",
+   "pref": "三重県",
+   "city": "伊勢市",
+   "name": "近鉄宇治山田駅 1階",
+   "hours": "10:00〜19:00（2022年設置時）",
+   "memo": "時間は設置時の情報",
+   "official": "https://www.iseshima-kanko.jp/news/58",
+   "addr": "伊勢市岩渕2-1-43",
+   "lat": 34.488353,
+   "lng": 136.713993,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "19:00"
+    }
+   ],
+   "status": "official",
+   "approx": true,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/415/"
+  },
+  {
+   "id": "O19",
+   "pref": "三重県",
+   "city": "津市",
+   "name": "朝津味 交流館「森のピアノ」",
+   "hours": "土日祝 10:00〜15:00",
+   "memo": "不定休（祝日はアプリ上まだ判定していません）",
+   "official": "https://asatsumi.jp/community/",
+   "addr": "津市高野尾町5680",
+   "lat": 34.795845,
+   "lng": 136.462692,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      6
+     ],
+     "o": "10:00",
+     "c": "15:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/420/"
+  },
+  {
+   "id": "O20",
+   "pref": "三重県",
+   "city": "松阪市",
+   "name": "まちかどピアノ（本町）",
+   "hours": "10:00〜17:00",
+   "memo": null,
+   "official": "https://matsusaka-guide.jp/",
+   "addr": "松阪市本町",
+   "lat": 34.580364,
+   "lng": 136.530609,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "17:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/416/"
+  },
+  {
+   "id": "O21",
+   "pref": "三重県",
+   "city": "鳥羽市",
+   "name": "鳥羽展望台 海女のテラス",
+   "hours": "9:30〜16:15",
+   "memo": "水曜定休（旅行サイトの情報）。営業時間の15分前まで",
+   "official": "https://www.toba-tenboudai.co.jp/about/",
+   "addr": "鳥羽市国崎町字大岳3-3",
+   "lat": 34.416225,
+   "lng": 136.915253,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6
+     ],
+     "o": "09:30",
+     "c": "16:15"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/418/"
+  },
+  {
+   "id": "O22",
+   "pref": "静岡県",
+   "city": "静岡市清水区",
+   "name": "清水駅前銀座商店街 アーケード",
+   "hours": "10:00〜18:00",
+   "memo": "天候・メンテナンスで弾けない場合あり。1回10分程度",
+   "official": "https://www.city.shizuoka.lg.jp/s9243/s004417.html",
+   "addr": "静岡市清水区真砂町7-6",
+   "lat": 35.020496,
+   "lng": 138.487762,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "18:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/276/"
+  },
+  {
+   "id": "O23",
+   "pref": "静岡県",
+   "city": "静岡市葵区",
+   "name": "JR東静岡駅 コンコース",
+   "hours": "10:00〜18:00",
+   "memo": "天候・メンテナンスで弾けない場合あり",
+   "official": "https://www.city.shizuoka.lg.jp/s9243/s004417.html",
+   "addr": "静岡市葵区",
+   "lat": 34.983783,
+   "lng": 138.412673,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "18:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/275/"
+  },
+  {
+   "id": "O24",
+   "pref": "静岡県",
+   "city": "静岡市清水区",
+   "name": "JR清水駅（改札を出て東口方面）",
+   "hours": "10:00〜18:00",
+   "memo": "1回10分程度",
+   "official": "https://shizuoka.life/streetpiano/shimizu_sta",
+   "addr": "静岡市清水区",
+   "lat": 35.023006,
+   "lng": 138.489117,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "18:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/750/"
+  },
+  {
+   "id": "O25",
+   "pref": "静岡県",
+   "city": "静岡市葵区",
+   "name": "マークイズ静岡",
+   "hours": "10:00〜20:00（施設の営業時間）",
+   "memo": "静岡市内初のグランドピアノ",
+   "official": "https://shizuoka.life/streetpiano",
+   "addr": "静岡市葵区柚木1026",
+   "lat": 34.982403,
+   "lng": 138.408173,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "20:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/773/"
+  },
+  {
+   "id": "O26",
+   "pref": "静岡県",
+   "city": "浜松市中央区",
+   "name": "はままちプラス（遠鉄新浜松駅高架下）",
+   "hours": "10:00〜17:30",
+   "memo": "スペース貸切時は弾けないことあり",
+   "official": "https://hamamatsu-machinaka.jp/news/50404/",
+   "addr": "浜松市中央区砂山町320-2 浜松UP-ON 1階",
+   "lat": 34.703781,
+   "lng": 137.734451,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "17:30"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/264/"
+  },
+  {
+   "id": "O27",
+   "pref": "静岡県",
+   "city": "浜松市中央区",
+   "name": "JR浜松駅 新幹線コンコース「喫茶カワイ」",
+   "hours": "休日・長期休暇期間のみ",
+   "memo": "メーカー展示。2026年7月15日から約1年間。新幹線改札内",
+   "official": "https://www.kawai.co.jp/news/20260714/",
+   "addr": "浜松市中央区砂山町6-2",
+   "lat": 34.703989,
+   "lng": 137.735309,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/265/"
+  },
+  {
+   "id": "O28",
+   "pref": "静岡県",
+   "city": "富士市",
+   "name": "道の駅 富士川楽座 4階 展望ラウンジ",
+   "hours": "10:00〜16:30",
+   "memo": "ヤマハのハイブリッドピアノ N3X。時間外は弾けない",
+   "official": "https://fujikawarakuza.co.jp/archives/25273.html",
+   "addr": "富士市岩渕1488-1",
+   "lat": 35.160828,
+   "lng": 138.617203,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "16:30"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/280/"
+  },
+  {
+   "id": "T01",
+   "pref": "静岡県",
+   "city": "静岡市葵区",
+   "name": "アスティ静岡「駅ピアノ」（期間限定）",
+   "hours": "2026年12月5日・6日 10:00〜18:00（12:00〜14:00は休止）",
+   "memo": "「無印良品500」横の特設会場。カワイのクリスタルグランドピアノ。1人5分目安",
+   "official": "https://prtimes.jp/main/html/rd/p/000000035.000149247.html",
+   "addr": "静岡市葵区（JR静岡駅）",
+   "lat": 34.971728,
+   "lng": 138.389241,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "12:00",
+     "dates": [
+      "2026-12-05",
+      "2026-12-06"
+     ]
+    },
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "14:00",
+     "c": "18:00",
+     "dates": [
+      "2026-12-05",
+      "2026-12-06"
+     ]
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null
+  },
+  {
+   "id": "N01",
+   "pref": "愛知県",
+   "city": "名古屋市",
+   "name": "星が丘テラス WEST 1F",
+   "hours": "月・木・土 11:00〜17:00",
+   "memo": "雨天・イベント時は休みあり。ギターもあり",
+   "official": "https://www.hoshigaoka-terrace.com/info/2147/",
+   "addr": "名古屋市千種区星が丘元町16-50",
+   "lat": 35.160816,
+   "lng": 136.985367,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      1,
+      4,
+      6
+     ],
+     "o": "11:00",
+     "c": "17:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/72/"
+  },
+  {
+   "id": "N02",
+   "pref": "愛知県",
+   "city": "一宮市",
+   "name": "名鉄一宮駅 コンコース「駅ピアノ138」",
+   "hours": null,
+   "memo": "2026年11月30日にXで演奏報告あり。一宮市観光協会が管理",
+   "official": "https://www.chunichi.co.jp/article/817091",
+   "addr": "一宮市",
+   "lat": 35.30187,
+   "lng": 136.793264,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/96/"
+  },
+  {
+   "id": "N03",
+   "pref": "愛知県",
+   "city": "西尾市",
+   "name": "名鉄西尾駅 2階「おいでっき」",
+   "hours": null,
+   "memo": "10分程度で交代",
+   "official": "https://www.city.nishio.aichi.jp/kurashi/katsudo/1001429/1002003.html",
+   "addr": "西尾市",
+   "lat": 34.863765,
+   "lng": 137.057792,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/99/"
+  },
+  {
+   "id": "N04",
+   "pref": "愛知県",
+   "city": "半田市",
+   "name": "クラシティ1F「お絵描きピアノ」（知多半田駅前）",
+   "hours": "営業日 10:00〜19:00（要確認）",
+   "memo": "使用中止日時あり。1人15分まで",
+   "official": "https://kokojimo.jp/read/machinaka_ongakukan",
+   "addr": "半田市",
+   "lat": 34.894141,
+   "lng": 136.925905,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "19:00"
+    }
+   ],
+   "status": "official",
+   "approx": true,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/98/"
+  },
+  {
+   "id": "N05",
+   "pref": "愛知県",
+   "city": "犬山市",
+   "name": "犬山キャスタ 1F",
+   "hours": "10:00〜19:00（2024年の情報）",
+   "memo": "1人15分。最近の確認なし",
+   "official": "https://blog.goo.ne.jp/good-tasty/e/18c61b9e1a982cc100e783dd84ee09f9",
+   "addr": "犬山市",
+   "lat": 35.380054,
+   "lng": 136.945669,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "10:00",
+     "c": "19:00"
+    }
+   ],
+   "status": "official",
+   "approx": true,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/81/"
+  },
+  {
+   "id": "N07",
+   "pref": "愛知県",
+   "city": "豊田市",
+   "name": "豊田参合館 1F「みんなのピアノ」",
+   "hours": "土日祝 10:00〜18:00（要確認）",
+   "memo": "カワイのグランド。最近の確認なし",
+   "official": "https://toyotano.com/streetpiano/",
+   "addr": "豊田市",
+   "lat": 35.086554,
+   "lng": 137.156391,
+   "posApprox": true,
+   "sched": [
+    {
+     "d": [
+      0,
+      6
+     ],
+     "o": "10:00",
+     "c": "18:00"
+    }
+   ],
+   "status": "official",
+   "approx": true,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/95/"
+  },
+  {
+   "id": "N09",
+   "pref": "愛知県",
+   "city": "田原市",
+   "name": "三河田原駅 交流ひろば「菜の花ピアノ」",
+   "hours": null,
+   "memo": "2026年11月4日にXで写真あり",
+   "official": "https://www.tonichi.net/news/index.php?id=95266",
+   "addr": "田原市",
+   "lat": 34.666658,
+   "lng": 137.269704,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/84/"
+  },
+  {
+   "id": "N10",
+   "pref": "岐阜県",
+   "city": "多治見市",
+   "name": "JR多治見駅 南北自由通路",
+   "hours": null,
+   "memo": "ディアパソンのアップライト。2026年11月15日にXで写真あり",
+   "official": "https://www.youtube.com/watch?v=a60HaTVkviQ",
+   "addr": "多治見市",
+   "lat": 35.334636,
+   "lng": 137.119966,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/369/"
+  },
+  {
+   "id": "N11",
+   "pref": "三重県",
+   "city": "玉城町",
+   "name": "アスピア玉城「温泉ピアノ」",
+   "hours": "10:30〜19:00",
+   "memo": "水曜休館（祝日なら翌日）、年末年始休館。ヤマハ G5E",
+   "official": "https://kizuna.town.tamaki.mie.jp/bunkasports/kanko/fureai.html",
+   "addr": "度会郡玉城町原4266",
+   "lat": 34.466652,
+   "lng": 136.587692,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6
+     ],
+     "o": "10:30",
+     "c": "19:00"
+    }
+   ],
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "closedDates": [
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03"
+   ],
+   "stpia": "https://stpia.jp/streetpiano/422/"
+  },
+  {
+   "id": "N12",
+   "pref": "静岡県",
+   "city": "焼津市",
+   "name": "焼津さかなセンター",
+   "hours": "9:00〜17:00（施設の営業時間）",
+   "memo": "2025年1月設置。最近の確認なし",
+   "official": "https://news.at-s.com/article/1641934",
+   "addr": "焼津市八楠4-13-7",
+   "lat": 34.88102,
+   "lng": 138.303802,
+   "posApprox": false,
+   "sched": [
+    {
+     "d": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "o": "09:00",
+     "c": "17:00"
+    }
+   ],
+   "status": "official",
+   "approx": true,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/769/"
+  },
+  {
+   "id": "N13",
+   "pref": "静岡県",
+   "city": "静岡市葵区",
+   "name": "静岡県護国神社 社務所内",
+   "hours": null,
+   "memo": "透明なピアノ。2026年11月1日にXで演奏報告あり",
+   "official": "https://www.at-s.com/snews/article/ats/1680181.html",
+   "addr": "静岡市葵区柚木366",
+   "lat": 34.986118,
+   "lng": 138.40712,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/771/"
+  },
+  {
+   "id": "N14",
+   "pref": "静岡県",
+   "city": "沼津市",
+   "name": "沼津仲見世商店街（月1回程度）",
+   "hours": "開催日の11:00〜15:00",
+   "memo": "開催日は商店街のInstagramなどで告知",
+   "official": "https://www.numa2.jp/archive/nakamise/numazunakamise/streetpiano/numazu/20260805",
+   "addr": "沼津市大手町5-3-13",
+   "lat": 35.100666,
+   "lng": 138.858246,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null
+  },
+  {
+   "id": "N15",
+   "pref": "愛知県",
+   "city": "長久手市",
+   "name": "モリコロパーク 西口案内所・休憩所「水辺のPiano」",
+   "hours": null,
+   "memo": "公園公式サイトに設置の記載あり。2023年の試験運用時は9:00〜16:00（11:30〜13:30休止）",
+   "official": "https://www.aichi-koen.com/%E5%9C%92%E5%86%85%E3%82%AF%E3%83%BC%E3%83%AA%E3%83%B3%E3%82%B0%E3%82%B9%E3%83%9D%E3%83%83%E3%83%88%E3%81%AE%E3%81%94%E6%A1%88%E5%86%85/",
+   "addr": "長久手市茨ケ廻間乙1533-1（公園）",
+   "lat": 35.174267,
+   "lng": 137.08168,
+   "posApprox": true,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null,
+   "stpia": "https://stpia.jp/streetpiano/694/"
+  },
+  {
+   "id": "T02",
+   "pref": "岐阜県",
+   "city": "岐阜市",
+   "name": "岐阜シティ・タワー43 1階（期間限定）",
+   "hours": "2026年12月5日・6日",
+   "memo": "コンサートの後に自由演奏。時間は未確認",
+   "official": "https://www.chunichi.co.jp/article/1346951",
+   "addr": "岐阜市橋本町2-52",
+   "lat": 35.41074,
+   "lng": 136.754135,
+   "posApprox": false,
+   "sched": null,
+   "status": "official",
+   "approx": false,
+   "piano": null
+  }
+ ]
+}
