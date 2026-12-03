@@ -76,7 +76,8 @@
     "2026-12-20",
     "2026-12-24"
    ],
-   "stpia": "https://stpia.jp/streetpiano/70/"
+   "stpia": "https://stpia.jp/streetpiano/70/",
+   "schedThrough": "2026-12"
   },
   {
    "id": "O03",
@@ -952,7 +953,8 @@
    ],
    "status": "official",
    "approx": false,
-   "piano": null
+   "piano": null,
+   "until": "2026-12-06"
   },
   {
    "id": "N01",
@@ -1286,7 +1288,8 @@
    "sched": null,
    "status": "official",
    "approx": false,
-   "piano": null
+   "piano": null,
+   "until": "2026-12-06"
   }
  ]
 }

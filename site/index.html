@@ -199,14 +199,23 @@ function slotsOn(p, day, ymd){
   return p.sched.filter(s => (s.dates ? s.dates.includes(ymd) : s.d.includes(d)) && (!s.m || s.m.includes(month)));
 }
 const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+// 月ごとの予定（休止日など）を何月分まで反映したか。p.schedThrough = "2026-12" なら、2027年1月以降は「未確認」
+const beyondSched = (p, ymd) => !!p.schedThrough && ymd.slice(0, 7) > p.schedThrough;
+// 期間限定ピアノが終わったか（p.until、または全部の時間帯が日付指定で、その最終日を過ぎた）
+function isExpired(p, ymd = nowJst().ymd){
+  let end = p.until || null;
+  if (!end && p.sched && p.sched.length && p.sched.every(s => s.dates)) end = p.sched.flatMap(s => s.dates).sort().pop();
+  return !!end && ymd > end;
+}
 function isOpen(p, t = nowJst()){
-  if (!p.sched) return null;
+  if (!p.sched || beyondSched(p, t.ymd)) return null;
   return slotsOn(p, t.day, t.ymd).some(s => t.min >= toMin(s.o) && t.min < toMin(s.c));
 }
 function nextOpen(p){
   if (!p.sched) return "";
   const t = nowJst();
   for (let k = 0; k < 15; k++) {
+    if (beyondSched(p, ymdPlus(t.ymd, k))) break;
     const day = (t.day + k) % 7;
     const slots = slotsOn(p, day, ymdPlus(t.ymd, k)).map(s => toMin(s.o)).sort((a, b) => a - b);
     const hit = slots.find(o => k > 0 || o > t.min);
@@ -323,7 +332,7 @@ function openCard(id, fly){
     <span class="badge" style="background:${COLORS[st]}">${esc(LABEL[st])}</span>${st === "closed" ? `<span class="msg"> ${esc(nextOpen(p))}</span>` : ""}
     <dl class="kv">
       <dt>最終確認</dt><dd>${lastTxt}</dd>
-      <dt>利用時間</dt><dd>${esc(p.hours || "不明")}${p.approx ? "（目安）" : ""}${isHoliday(nowJst().ymd) ? `<br><small>今日は${esc(HOLIDAYS[nowJst().ymd])}です${p.hol ? "（祝日の営業に合わせて表示しています）" : ""}</small>` : ""}</dd>
+      <dt>利用時間</dt><dd>${esc(p.hours || "不明")}${p.approx ? "（目安）" : ""}${p.schedThrough ? `<br><small>${beyondSched(p, nowJst().ymd) ? `${Number(nowJst().ymd.slice(5, 7))}月の休止日はまだ反映していません。公式サイトで確認してください` : `休止日は${Number(p.schedThrough.slice(5))}月分まで反映済み`}</small>` : ""}${isHoliday(nowJst().ymd) ? `<br><small>今日は${esc(HOLIDAYS[nowJst().ymd])}です${p.hol ? "（祝日の営業に合わせて表示しています）" : ""}</small>` : ""}</dd>
       ${p.memo ? `<dt>メモ</dt><dd>${esc(p.memo)}</dd>` : ""}
       ${p.piano ? `<dt>ピアノ</dt><dd>${esc(p.piano)}</dd>` : ""}
       <dt>場所</dt><dd>${esc(p.pref)}${esc(p.addr)}${p.posApprox ? "（地図の位置はおおよそ）" : ""}${d != null ? `（ここから${fmtDist(d)}）` : ""}</dd>
@@ -536,7 +545,7 @@ $("onlyOpen").onclick = e => { onlyOpen = !onlyOpen; e.currentTarget.setAttribut
   try {
     HOLIDAYS = await fetch("holidays.json", {cache: "no-cache"}).then(r => r.json()).then(j => j.holidays || {}).catch(() => ({}));
     const r = await fetch("pianos.json", {cache: "no-cache"});
-    pianos = (await r.json()).pianos.filter(p => p.lat && p.lng);
+    pianos = (await r.json()).pianos.filter(p => p.lat && p.lng && !isExpired(p));
   } catch { $("sheetBody").innerHTML = '<p class="msg" style="margin:12px 16px">ピアノのデータを読み込めませんでした</p>'; return; }
   await loadReports();
   drawMarkers(); renderList();
