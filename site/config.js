@@ -5,8 +5,7 @@ window.STOPI_CONFIG = {
   SUPABASE_URL: "https://dgwhyxkrgeujnhhdganf.supabase.co",        // 例: "https://xxxxxxxx.supabase.co"
   SUPABASE_ANON_KEY: "sb_publishable_Ppo11w6OSdIwbVk6bVCH5g__JepE4AS",   // Supabase の Project Settings > API にある anon public キー
 
-  // ★テスト中のため 0（どこからでも報告できる）にしています。公開前に 500 に戻すこと
-  REPORT_RADIUS_M: 0,      // ピアノから何メートル以内なら報告できるか（0 にすると距離チェックなし）
+  REPORT_RADIUS_M: 500,      // ピアノから何メートル以内なら報告できるか（0 にすると距離チェックなし）
   REPORT_LOCK_HOURS: 3,    // 報告後、この時間は同じピアノに再報告できず「報告済み」と表示する
   UNDO_LIMIT_PER_DAY: 2,   // 1つのピアノにつき、1日に報告を取り消せる回数
   REPORT_FRESH_HOURS: 3,   // 「ダメだった」報告をこの時間だけ地図に反映する
