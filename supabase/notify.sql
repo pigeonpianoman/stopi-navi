@@ -1,29 +1,35 @@
--- ストピナビ：投稿（submissions）が届いたら Discord に通知する
+-- ストピナビ：投稿（submissions）が届いたら Gmail に通知する
+-- 仕組み：Supabase → Google Apps Script（鳩ピアノのGoogleアカウント）→ Gmail
 -- 使い方：
---   1. 下の「ここにDiscordのWebhook URLを貼る」を、自分のDiscordで作ったWebhook URLに置き換える
---   2. Supabase の SQL Editor に全部貼って実行（何度実行しても大丈夫。URLを変えたいときも再実行）
--- Webhook URL は Supabase の Vault（暗号化された保管庫）に入れるので、GitHub やアプリには残らない
+--   1. 先に gas/notify.gs を Google Apps Script にデプロイして「ウェブアプリのURL」をコピーしておく
+--   2. 下の2か所（ウェブアプリのURL・合言葉）を書き換える。合言葉は notify.gs の TOKEN と同じにする
+--   3. Supabase の SQL Editor に全部貼って実行（何度実行しても大丈夫。URLや合言葉を変えたいときも再実行）
+-- URL と合言葉は Supabase の Vault（暗号化された保管庫）に入るので、GitHub やアプリには残らない
 
 create extension if not exists pg_net with schema extensions;
 
--- Webhook URL を Vault に保存（同じ名前があれば上書き）
 do $$
 declare
-  v_url text := 'ここにDiscordのWebhook URLを貼る';
+  v_url   text := 'ここにウェブアプリのURL';
+  v_token text := 'ここに合言葉';
   v_id uuid;
 begin
-  if v_url not like 'https://discord.com/api/webhooks/%' and v_url not like 'https://discordapp.com/api/webhooks/%' then
-    raise exception 'Discord の Webhook URL を貼ってから実行してください';
+  if v_url not like 'https://script.google.com/macros/s/%' then
+    raise exception 'Google Apps Script のウェブアプリのURL（https://script.google.com/macros/s/…/exec）を貼ってから実行してください';
   end if;
-  select id into v_id from vault.secrets where name = 'stopi_discord_webhook';
-  if v_id is null then
-    perform vault.create_secret(v_url, 'stopi_discord_webhook', 'ストピナビ投稿通知用');
-  else
-    perform vault.update_secret(v_id, v_url);
+  if length(v_token) < 16 or v_token = 'ここに合言葉' then
+    raise exception '合言葉を入れてから実行してください';
   end if;
+  select id into v_id from vault.secrets where name = 'stopi_mail_url';
+  if v_id is null then perform vault.create_secret(v_url, 'stopi_mail_url', 'ストピナビ投稿通知：GASのURL');
+  else perform vault.update_secret(v_id, v_url); end if;
+  select id into v_id from vault.secrets where name = 'stopi_mail_token';
+  if v_id is null then perform vault.create_secret(v_token, 'stopi_mail_token', 'ストピナビ投稿通知：合言葉');
+  else perform vault.update_secret(v_id, v_token); end if;
 end $$;
 
--- 投稿が入ったら Discord に送る
+-- 以前の Discord 版の通知が入っていれば、その保管データは使わない（消さなくても動作に影響なし）
+
 create or replace function public.notify_submission()
 returns trigger
 language plpgsql
@@ -32,38 +38,43 @@ set search_path = public, extensions
 as $$
 declare
   v_url text;
+  v_token text;
   v_kind text;
-  v_msg text;
+  v_body text;
 begin
-  select decrypted_secret into v_url from vault.decrypted_secrets where name = 'stopi_discord_webhook' limit 1;
-  if v_url is null then return new; end if;
+  select decrypted_secret into v_url   from vault.decrypted_secrets where name = 'stopi_mail_url'   limit 1;
+  select decrypted_secret into v_token from vault.decrypted_secrets where name = 'stopi_mail_token' limit 1;
+  if v_url is null or v_token is null then return new; end if;
 
   v_kind := case new.kind
-    when 'add' then '🆕 ピアノ追加'
-    when 'hours' then '🕒 利用時間'
-    when 'gone' then '❌ 撤去'
-    when 'paused' then '⏸ 休止'
-    when 'place' then '📍 位置ずれ'
-    else '💬 その他' end;
+    when 'add' then 'ピアノ追加'
+    when 'hours' then '利用時間'
+    when 'gone' then '撤去'
+    when 'paused' then '休止'
+    when 'place' then '位置ずれ'
+    else 'その他' end;
 
-  v_msg := concat_ws(E'\n',
-    '**ストピナビに投稿が届きました**：' || v_kind,
+  v_body := concat_ws(E'\n',
+    'ストピナビに投稿が届きました（' || v_kind || '）',
+    '',
     case when new.piano_id is not null then 'ピアノ：' || new.piano_id end,
-    case when new.name  is not null then '名前：' || left(new.name, 80) end,
-    case when new.place is not null then '場所：' || left(new.place, 150) end,
-    case when new.hours is not null then '利用時間：' || left(new.hours, 150) end,
-    case when new.note  is not null then 'くわしく：' || left(new.note, 600) end,
-    case when new.url   is not null then '情報源：<' || left(new.url, 400) || '>' end,
+    case when new.name  is not null then '名前：' || new.name end,
+    case when new.place is not null then '場所：' || new.place end,
+    case when new.hours is not null then '利用時間：' || new.hours end,
+    case when new.note  is not null then 'くわしく：' || new.note end,
+    case when new.url   is not null then '情報源：' || new.url end,
     case when new.lat   is not null then '位置：https://www.google.com/maps?q=' || new.lat || ',' || new.lng end,
-    case when coalesce(array_length(new.photos, 1), 0) > 0 then '写真：' || array_length(new.photos, 1) || '枚（Storage の submission-photos）' end,
-    '確認：https://supabase.com/dashboard/project/dgwhyxkrgeujnhhdganf/editor（submissions の id ' || new.id || '）'
+    case when coalesce(array_length(new.photos, 1), 0) > 0 then '写真：' || array_length(new.photos, 1) || '枚（Supabase の Storage → submission-photos）' end,
+    '',
+    '確認・反映済みにする：https://supabase.com/dashboard/project/dgwhyxkrgeujnhhdganf/editor',
+    '（submissions テーブルの id ' || new.id || '）'
   );
 
   perform net.http_post(
     url := v_url,
-    -- allowed_mentions を空にして、投稿内容に @everyone などがあっても通知が暴発しないようにする
-    body := jsonb_build_object('content', left(v_msg, 1900), 'allowed_mentions', jsonb_build_object('parse', '[]'::jsonb)),
-    headers := '{"Content-Type": "application/json"}'::jsonb
+    body := jsonb_build_object('token', v_token, 'subject', '【ストピナビ】投稿：' || v_kind || coalesce('（' || new.piano_id || '）', coalesce('（' || left(new.name, 30) || '）', '')), 'body', v_body),
+    headers := '{"Content-Type": "application/json"}'::jsonb,
+    timeout_milliseconds := 10000
   );
   return new;
 exception when others then
