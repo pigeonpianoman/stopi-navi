@@ -14,6 +14,7 @@
 | site/config.js | 設定（Supabaseの接続先、報告できる距離、運営者のリンクなど） |
 | supabase/reports.sql | 報告を保存するテーブル（Supabase の SQL Editor で実行済み） |
 | supabase/submissions.sql | 「ピアノ追加・情報の修正」投稿と写真の受け口（実行済み） |
+| supabase/notify.sql | 投稿が届いたらDiscordに通知（Webhook URLを入れて実行） |
 | data/googlemymaps_pianos.csv | Googleマイマップ取り込み用 |
 | netlify.toml | Netlify の設定（site フォルダだけを公開） |
 
