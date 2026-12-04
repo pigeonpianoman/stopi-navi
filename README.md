@@ -110,3 +110,9 @@ site/pianos.json を書き換えれば反映されます。利用時間は sched
 ## 検索エンジン（Google Search Console）
 - index.html の <meta name="google-site-verification" …> は Search Console の所有者確認用です。消すと確認が外れるので残してください
 - site/robots.txt と site/sitemap.xml は検索エンジン向けの案内です。ページを増やしたら sitemap.xml にも追加してください
+
+## アクセス解析（Umami Cloud）
+- config.js の UMAMI_WEBSITE_ID に Umami の Website ID を入れると有効になります（空なら読み込まない）
+- Cookie は使いません。ブラウザの「トラッキング拒否」設定の人は数えません
+- 記録しているイベント：piano-open（ピアノの詳細を開いた）、report-ok / report-ng（報告）、submit-種類（投稿）、link-route / link-gmaps / link-official / link-stpia（各リンク）、link-youtube（鳩ピアノチャンネルへのリンク）
+- 無料のHobbyプランは月10万イベントまで。超えそうになったら記録するイベントを減らすか、有料プランを検討

@@ -81,7 +81,7 @@ th{width:34%;font-weight:700}
 
 <!-- ===================== プライバシーポリシー ===================== -->
 <h2 id="privacy">プライバシーポリシー</h2>
-<p class="date">制定日：2026年12月3日</p>
+<p class="date">制定日：2026年12月3日／改定日：2026年12月4日</p>
 <p>運営者は、本サービスで扱う利用者の情報を、次のとおり取り扱います。本サービスは会員登録がなく、氏名・メールアドレス・電話番号などはお預かりしません。</p>
 
 <h3>1. 取得する情報</h3>
@@ -115,12 +115,14 @@ th{width:34%;font-weight:700}
 <tr><th>Netlify（Netlify, Inc.、米国）</th><td>本サービスのページの配信</td></tr>
 <tr><th>OpenFreeMap</th><td>地図の表示（地図データ：© OpenMapTiles © OpenStreetMap contributors）</td></tr>
 <tr><th>国土地理院</th><td>地図の表示（OpenFreeMapが使えないときの予備。地理院タイルを使用）</td></tr>
+<tr><th>Umami Cloud</th><td>アクセス解析（Cookieを使いません。下の「5」を参照）</td></tr>
 <tr><th>cdnjs・jsDelivr</th><td>地図を表示するためのプログラム（Leaflet、MapLibre）の配信</td></tr>
 </table>
 <p>Googleマップ、STPIA、施設の公式サイトへは、利用者がリンクを押したときだけ移動します。移動先での情報の取り扱いは、それぞれのサービスのポリシーによります。</p>
 
 <h3>5. Cookie・アクセス解析・広告</h3>
-<p>現在、本サービスはCookie、アクセス解析ツール、広告配信を使っていません。今後使う場合は、このポリシーを改定してお知らせします。</p>
+<p>本サービスの改善のため、アクセス解析ツール「Umami」を使っています。Umamiは Cookie を使わず、個人を特定する情報を集めない仕組みです。集めるのは、ページの表示回数、ボタンやリンクが押された回数（例：「報告」「Googleマップで行き方」が押された、どのピアノの詳細が開かれた）、どこから来たか（参照元）、ブラウザや端末の種類、おおよその国・地域などです。ブラウザで「トラッキング拒否（Do Not Track）」を設定している場合は、計測しません。</p>
+<p>広告は配信していません。今後、広告や Cookie を使う仕組みを入れる場合は、このポリシーを改定してお知らせします。</p>
 
 <h3>6. 保存期間と削除</h3>
 <ol>
@@ -147,6 +149,11 @@ th{width:34%;font-weight:700}
 <p class="date" id="build">アプリの版：2026-12-03</p>
 </main>
 <script src="config.js"></script>
+<script>
+(function(){ const C = window.STOPI_CONFIG || {}; if (!C.UMAMI_WEBSITE_ID) return;
+  const sc = document.createElement("script"); sc.defer = true; sc.src = "https://cloud.umami.is/script.js";
+  sc.setAttribute("data-website-id", C.UMAMI_WEBSITE_ID); sc.setAttribute("data-do-not-track", "true"); document.head.appendChild(sc); })();
+</script>
 <script>
 // 運営者・お問い合わせ先は config.js の YOUTUBE_URL / CONTACTS で設定する
 (function(){

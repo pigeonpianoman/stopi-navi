@@ -108,6 +108,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #3b82f6;outline-offset:2p
 <script>
 {
 const C = window.STOPI_CONFIG || {};
+// ---------- アクセス解析（Umami：Cookieなし） ----------
+if (C.UMAMI_WEBSITE_ID) {
+  const sc = document.createElement("script");
+  sc.defer = true; sc.src = "https://cloud.umami.is/script.js";
+  sc.setAttribute("data-website-id", C.UMAMI_WEBSITE_ID);
+  sc.setAttribute("data-do-not-track", "true");   // ブラウザで「トラッキング拒否」を設定している人は数えない
+  document.head.appendChild(sc);
+}
+function track(name, data){ try { if (window.umami && window.umami.track) window.umami.track(name, data); } catch(e){} }
+// data-ev を付けたリンクが押されたら記録する（例：Googleマップ、公式情報、鳩ピアノのYouTube）
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-ev]"); if (a) track(a.dataset.ev, a.dataset.pid ? {piano: a.dataset.pid} : undefined); }, true);
 const COLORS = {open:"#1f9d55", closed:"#6b7280", paused:"#e0a100", ng:"#e2531d", gone:"#b9b4aa", unk:"#9aa3ad"};
 const LABEL = {open:"今やってる", closed:"時間外", paused:"休止の報告あり", ng:"さっき「ダメだった」報告", gone:"撤去・移転の報告あり", unk:"時間が不明"};
 const WD = ["日","月","火","水","木","金","土"];
@@ -319,7 +330,7 @@ function renderList(){
   $("sheetBody").innerHTML = `<h2><span>${here ? "近い順" : "一覧"} <small>${onlyOpen ? rows.length + "台" : "今やってる " + open + "台 / " + rows.length + "台"}</small></span><button class="tog" data-tog>${isMin() ? "開く ▲" : "閉じる ▼"}</button></h2>${legend()}
     <p class="mode">${remote ? "" : "お試しモード：報告はこの端末だけに保存されます"}</p>
     <button class="addrow" id="addPiano">＋ ここにないピアノを教える</button>
-    <div class="list">${rows.slice(0, 60).map(r => `<button class="row" data-id="${esc(r.p.id)}"><i class="dot" style="background:${COLORS[r.st]}"></i><span style="flex:1"><b>${esc(r.p.name)}</b><span>${esc(r.p.city)}・${esc(LABEL[r.st])}</span></span><span class="dist">${fmtDist(r.d)}</span></button>`).join("") || '<p class="msg" style="padding:12px">今やっているピアノはありません</p>'}<p class="legal">${C.YOUTUBE_URL ? `運営：<a href="${esc(C.YOUTUBE_URL)}" target="_blank" rel="noopener">鳩ピアノチャンネル</a><br>` : "運営：鳩ピアノチャンネル<br>"}<a href="legal.html#terms">利用規約</a>・<a href="legal.html#privacy">プライバシーポリシー</a>・<a href="legal.html#contact">お問い合わせ</a></p></div>`;
+    <div class="list">${rows.slice(0, 60).map(r => `<button class="row" data-id="${esc(r.p.id)}"><i class="dot" style="background:${COLORS[r.st]}"></i><span style="flex:1"><b>${esc(r.p.name)}</b><span>${esc(r.p.city)}・${esc(LABEL[r.st])}</span></span><span class="dist">${fmtDist(r.d)}</span></button>`).join("") || '<p class="msg" style="padding:12px">今やっているピアノはありません</p>'}<p class="legal">${C.YOUTUBE_URL ? `運営：<a href="${esc(C.YOUTUBE_URL)}" target="_blank" rel="noopener" data-ev="link-youtube">鳩ピアノチャンネル</a><br>` : "運営：鳩ピアノチャンネル<br>"}<a href="legal.html#terms">利用規約</a>・<a href="legal.html#privacy">プライバシーポリシー</a>・<a href="legal.html#contact">お問い合わせ</a></p></div>`;
   for (const b of document.querySelectorAll(".row")) b.onclick = () => openCard(b.dataset.id, true);
   $("addPiano").onclick = () => openForm(null);
   bindTog();
@@ -332,6 +343,7 @@ function flyAbove(ll, z){
   map.flyTo(map.unproject(map.project(ll, z).add([0, offset]), z), z, {duration: .6});
 }
 function openCard(id, fly){
+  if (openCard.last !== id) { openCard.last = id; track("piano-open", {piano: id}); }
   const p = pianos.find(x => x.id === id); if (!p) return;
   selected = id;
   const st = stateOf(p), last = latestReport(id), d = here ? distM(here, [p.lat, p.lng]) : null;
@@ -357,7 +369,7 @@ function openCard(id, fly){
     : `<div class="btns"><button class="btn ok" id="rOk">弾けた！</button><button class="btn ng" id="rNg">ダメだった→次を探す</button></div>
     <p class="msg" id="rMsg">${C.REPORT_RADIUS_M ? "報告はピアノの近く（" + C.REPORT_RADIUS_M + "m以内）でできます" : "テスト設定：どこからでも報告できます"}</p><p class="msg">報告すると<a href="legal.html#terms">利用規約</a>と<a href="legal.html#privacy">プライバシーポリシー</a>に同意したものとみなします</p>`}
     ${!p.sched ? `<div class="ask">利用時間がまだ分かっていません。現地の掲示や公式の案内を見たら教えてください。<br><button class="tog" id="askHours">利用時間を教える</button></div>` : ""}
-    <div class="links"><a href="${gmaps}" target="_blank" rel="noopener">Googleマップで行き方</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Googleマップで見る</a>${p.official ? `<a href="${esc(p.official)}" target="_blank" rel="noopener">公式情報</a>` : ""}<a href="${esc(p.stpia || "https://stpia.jp/map")}" target="_blank" rel="noopener">${p.stpia ? "STPIAのページ" : "STPIAの地図で見る"}</a></div>
+    <div class="links"><a href="${gmaps}" target="_blank" rel="noopener" data-ev="link-route" data-pid="${p.id}">Googleマップで行き方</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener" data-ev="link-gmaps" data-pid="${p.id}">Googleマップで見る</a>${p.official ? `<a href="${esc(p.official)}" target="_blank" rel="noopener" data-ev="link-official" data-pid="${p.id}">公式情報</a>` : ""}<a href="${esc(p.stpia || "https://stpia.jp/map")}" target="_blank" rel="noopener" data-ev="link-stpia" data-pid="${p.id}">${p.stpia ? "STPIAのページ" : "STPIAの地図で見る"}</a></div>
   </div>`;
   $("sheetBody").querySelector(".card").insertAdjacentHTML("beforeend", `<button class="back" id="fixInfo" style="margin-top:12px">✎ 情報が違う・変わったことを知らせる</button>`);
   $("fixInfo").onclick = () => openForm(p);
@@ -384,6 +396,7 @@ async function report(p, result){
   try {
     const saved = await saveReport({piano_id: p.id, result, device_id: deviceId, distance_m: dist, created_at: new Date().toISOString()});
     setMyReport(p.id, {id: saved.id, result, created_at: saved.created_at});
+    track(result === "ok" ? "report-ok" : "report-ng", {piano: p.id});
     const mine = store.get("stopi.myCount", 0) + 1; store.set("stopi.myCount", mine);
     drawMarkers();
     if (result === "ok") { toast(`報告ありがとう！（あなたの報告 ${mine}件目）`); openCard(p.id); }
@@ -517,6 +530,7 @@ function openForm(p, kind){
       x.photos = await uploadPhotos(photos);
       $("fMsg").textContent = "送信中…";
       await sendSuggestion(x);
+      track("submit-" + x.kind, x.piano_id ? {piano: x.piano_id} : undefined);
       toast(remote ? "ありがとう！確認してから反映します" : "お試しモード：この端末にだけ保存しました");
       p ? openCard(p.id) : renderList();
     } catch (e) {

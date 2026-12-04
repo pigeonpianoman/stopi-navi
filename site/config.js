@@ -12,6 +12,8 @@ window.STOPI_CONFIG = {
   MYMAPS_URL: "",          // Googleマイマップを作ったらそのURLを入れると、上に「Gマップ」ボタンが出る
   DEFAULT_CENTER: [35.1709, 136.8815], // 現在地が取れないときの初期位置（名古屋駅）
   DEFAULT_ZOOM: 11,
+  // アクセス解析（Umami Cloud）のWebsite ID。空ならアクセス解析は読み込まない
+  UMAMI_WEBSITE_ID: "",
   // 運営者（鳩ピアノチャンネル）のリンク。URLを入れたものだけ、一覧の下と legal.html に表示される
   YOUTUBE_URL: "https://www.youtube.com/@pigeonpiano",         // 例: "https://www.youtube.com/@xxxx"
   CONTACTS: [              // お問い合わせ先（上から順に表示）
