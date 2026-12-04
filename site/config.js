@@ -13,7 +13,7 @@ window.STOPI_CONFIG = {
   DEFAULT_CENTER: [35.1709, 136.8815], // 現在地が取れないときの初期位置（名古屋駅）
   DEFAULT_ZOOM: 11,
   // アクセス解析（Umami Cloud）のWebsite ID。空ならアクセス解析は読み込まない
-  UMAMI_WEBSITE_ID: "",
+  UMAMI_WEBSITE_ID: "8448427d-84bf-49c0-9f9f-e3b68ecd3639",
   // 運営者（鳩ピアノチャンネル）のリンク。URLを入れたものだけ、一覧の下と legal.html に表示される
   YOUTUBE_URL: "https://www.youtube.com/@pigeonpiano",         // 例: "https://www.youtube.com/@xxxx"
   CONTACTS: [              // お問い合わせ先（上から順に表示）
