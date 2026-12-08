@@ -79,6 +79,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #3b82f6;outline-offset:2p
 .posbtns{display:flex;gap:8px;flex-wrap:wrap}.posbtns .tog{padding:6px 12px}
 .ask{background:#fff7e0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
 .ask .tog{margin-top:6px}
+.notice{background:#fff1e6;border-left:4px solid #e2531d;border-radius:10px;padding:10px 12px;margin:10px 0 4px;font-size:14px;line-height:1.55}.notice b{display:block;margin-bottom:2px}.notice small{color:#666}
+.row .warn{color:#b3420f;font-weight:700}
 .photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.photos figure{margin:0;position:relative}.photos img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.photos button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;cursor:pointer}
 .addrow{display:block;width:calc(100% - 16px);margin:4px 8px 6px;padding:10px;border:1.5px dashed var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
 #pick{position:fixed;inset:0;z-index:1050;pointer-events:none;display:none}
@@ -221,7 +223,19 @@ function slotsOn(p, day, ymd){
     }
   }
   const month = Number(ymd.slice(5, 7));
-  return p.sched.filter(s => (s.dates ? s.dates.includes(ymd) : s.d.includes(d)) && (!s.m || s.m.includes(month)));
+  let slots = p.sched.filter(s => (s.dates ? s.dates.includes(ymd) : s.d.includes(d)) && (!s.m || s.m.includes(month)));
+  // その日の一部の時間だけ使えない（弦の交換・調律・イベントなど）：p.closedTimes = [{date:"2026-12-16", o:"12:00", c:"13:00"}]
+  for (const x of (p.closedTimes || []).filter(x => x.date === ymd)) {
+    const xo = toMin(x.o), xc = toMin(x.c);
+    slots = slots.flatMap(s => {
+      const so = toMin(s.o), sc = toMin(s.c), out = [];
+      if (xc <= so || xo >= sc) return [s];
+      if (so < xo) out.push({...s, c: x.o});
+      if (xc < sc) out.push({...s, o: x.c});
+      return out;
+    });
+  }
+  return slots;
 }
 const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 // 月ごとの予定（休止日など）を何月分まで反映したか。p.schedThrough = "2026-12" なら、2027年1月以降は「未確認」
@@ -232,6 +246,8 @@ function isExpired(p, ymd = nowJst().ymd){
   if (!end && p.sched && p.sched.length && p.sched.every(s => s.dates)) end = p.sched.flatMap(s => s.dates).sort().pop();
   return !!end && ymd > end;
 }
+// お知らせ（現地の掲示など）：p.notices = [{text, from, until, src}]。until の日を過ぎたら出さない
+const activeNotices = (p, ymd = nowJst().ymd) => (p.notices || []).filter(n => (!n.from || ymd >= n.from) && (!n.until || ymd <= n.until));
 function isOpen(p, t = nowJst()){
   if (!p.sched || beyondSched(p, t.ymd)) return null;
   return slotsOn(p, t.day, t.ymd).some(s => t.min >= toMin(s.o) && t.min < toMin(s.c));
@@ -311,12 +327,13 @@ function drawMarkers(){
       m.on("click", () => openCard(p.id, true));
       markers[p.id] = m;
     }
-    m.setStyle({fillColor: COLORS[st]});
+    const warn = activeNotices(p).length > 0;
+    m.setStyle({fillColor: COLORS[st], color: warn ? "#e2531d" : "#fff", weight: warn ? 4 : 2});
     if (show && !map.hasLayer(m)) m.addTo(map);
     if (!show && map.hasLayer(m)) map.removeLayer(m);
   }
 }
-const legend = () => `<div class="legend">${["open","closed","ng","paused","gone"].map(k => `<span><i class="dot" style="background:${COLORS[k]}"></i>${LABEL[k]}</span>`).join("")}</div>`;
+const legend = () => `<div class="legend">${["open","closed","ng","paused","gone"].map(k => `<span><i class="dot" style="background:${COLORS[k]}"></i>${LABEL[k]}</span>`).join("")}${pianos.some(p => activeNotices(p).length) ? `<span><i class="dot" style="background:#fff;border:3px solid #e2531d;box-shadow:none"></i>お知らせあり</span>` : ""}</div>`;
 
 const isMin = () => $("sheet").classList.contains("min");
 function setMin(on){ $("sheet").classList.toggle("min", on); for (const t of document.querySelectorAll("[data-tog]")) t.textContent = on ? "開く ▲" : "閉じる ▼"; }
@@ -330,7 +347,7 @@ function renderList(){
   $("sheetBody").innerHTML = `<h2><span>${here ? "近い順" : "一覧"} <small>${onlyOpen ? rows.length + "台" : "今やってる " + open + "台 / " + rows.length + "台"}</small></span><button class="tog" data-tog>${isMin() ? "開く ▲" : "閉じる ▼"}</button></h2>${legend()}
     <p class="mode">${remote ? "" : "お試しモード：報告はこの端末だけに保存されます"}</p>
     <button class="addrow" id="addPiano">＋ ここにないピアノを教える</button>
-    <div class="list">${rows.slice(0, 60).map(r => `<button class="row" data-id="${esc(r.p.id)}"><i class="dot" style="background:${COLORS[r.st]}"></i><span style="flex:1"><b>${esc(r.p.name)}</b><span>${esc(r.p.city)}・${esc(LABEL[r.st])}</span></span><span class="dist">${fmtDist(r.d)}</span></button>`).join("") || '<p class="msg" style="padding:12px">今やっているピアノはありません</p>'}<p class="legal">${C.YOUTUBE_URL ? `運営：<a href="${esc(C.YOUTUBE_URL)}" target="_blank" rel="noopener" data-ev="link-youtube">鳩ピアノチャンネル</a><br>` : "運営：鳩ピアノチャンネル<br>"}<a href="legal.html#terms">利用規約</a>・<a href="legal.html#privacy">プライバシーポリシー</a>・<a href="legal.html#contact">お問い合わせ</a></p></div>`;
+    <div class="list">${rows.slice(0, 60).map(r => `<button class="row" data-id="${esc(r.p.id)}"><i class="dot" style="background:${COLORS[r.st]}"></i><span style="flex:1"><b>${esc(r.p.name)}</b><span>${esc(r.p.city)}・${esc(LABEL[r.st])}${activeNotices(r.p).length ? `・<span class="warn">⚠ ${esc(activeNotices(r.p)[0].short || "お知らせあり")}</span>` : ""}</span></span><span class="dist">${fmtDist(r.d)}</span></button>`).join("") || '<p class="msg" style="padding:12px">今やっているピアノはありません</p>'}<p class="legal">${C.YOUTUBE_URL ? `運営：<a href="${esc(C.YOUTUBE_URL)}" target="_blank" rel="noopener" data-ev="link-youtube">鳩ピアノチャンネル</a><br>` : "運営：鳩ピアノチャンネル<br>"}<a href="legal.html#terms">利用規約</a>・<a href="legal.html#privacy">プライバシーポリシー</a>・<a href="legal.html#contact">お問い合わせ</a></p></div>`;
   for (const b of document.querySelectorAll(".row")) b.onclick = () => openCard(b.dataset.id, true);
   $("addPiano").onclick = () => openForm(null);
   bindTog();
@@ -356,6 +373,7 @@ function openCard(id, fly){
     <button class="back" id="back">← 一覧にもどる</button>
     <h3>${esc(p.name)}</h3><button class="tog" data-tog style="float:right;margin-top:-26px">閉じる ▼</button>
     <span class="badge" style="background:${COLORS[st]}">${esc(LABEL[st])}</span>${st === "closed" ? `<span class="msg"> ${esc(nextOpen(p))}</span>` : ""}
+    ${activeNotices(p).map(n => `<div class="notice"><b>⚠ お知らせ</b>${esc(n.text)}${n.src ? `<br><small>${esc(n.src)}</small>` : ""}</div>`).join("")}
     <dl class="kv">
       <dt>最終確認</dt><dd>${lastTxt}</dd>
       <dt>利用時間</dt><dd>${esc(p.hours || "不明")}${p.approx ? "（目安）" : ""}${p.schedThrough ? `<br><small>${beyondSched(p, nowJst().ymd) ? `${Number(nowJst().ymd.slice(5, 7))}月の休止日はまだ反映していません。公式サイトで確認してください` : `休止日は${Number(p.schedThrough.slice(5))}月分まで反映済み`}</small>` : ""}${isHoliday(nowJst().ymd) ? `<br><small>今日は${esc(HOLIDAYS[nowJst().ymd])}です${p.hol ? "（祝日の営業に合わせて表示しています）" : ""}</small>` : ""}</dd>

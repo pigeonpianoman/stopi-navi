@@ -107,6 +107,11 @@ site/pianos.json を書き換えれば反映されます。利用時間は sched
 - ナディアパークのように毎月「休止日」が出るピアノは、closedDates に日付を足し、schedThrough を反映した月（例 "2027-01"）に更新してください
 - schedThrough より先の月は「未確認」（灰色）になり、詳細に「◯月の休止日はまだ反映していません」と出ます。うっかり更新を忘れても「弾ける」と言い切ることはありません
 
+## お知らせ・一部時間だけの休止（現地の掲示など）
+- 「弦が切れている」「調律中」などは pianos.json の notices に入れます：{"short":"一覧に出す短い文","text":"詳細に出す文","src":"情報の出どころ","from":"2026-11-19","until":"2026-12-16"}
+- until の日を過ぎると自動で消えます。表示中は地図のピンが赤い縁取りになり、一覧と詳細に「⚠」が出ます
+- 一部の時間だけ弾けない日は closedTimes に {"date":"2026-12-16","o":"12:00","c":"13:00"} を足すと、その時間は「時間外」になります
+
 ## 検索エンジン（Google Search Console）
 - index.html の <meta name="google-site-verification" …> は Search Console の所有者確認用です。消すと確認が外れるので残してください
 - site/robots.txt と site/sitemap.xml は検索エンジン向けの案内です。ページを増やしたら sitemap.xml にも追加してください
