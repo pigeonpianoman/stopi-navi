@@ -885,7 +885,8 @@
    "status": "official",
    "approx": false,
    "piano": null,
-   "stpia": "https://stpia.jp/streetpiano/265/"
+   "stpia": "https://stpia.jp/streetpiano/265/",
+   "until": "2027-06-30"
   },
   {
    "id": "O28",
